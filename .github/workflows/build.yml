@@ -7,9 +7,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
@@ -29,46 +31,29 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
-      - name: Copy adhan audio to res/raw
+      - name: Copy audio to res/raw
         run: |
           mkdir -p android/app/src/main/res/raw
           cp adhan.mp3 fajr.mp3 android/app/src/main/res/raw/
 
-      - name: Replace Android app icons
+      - name: Replace app icons
         run: |
-          if [ -f icon-512.png ]; then
-            for d in android/app/src/main/res/mipmap-*; do
-              cp icon-512.png "$d/ic_launcher.png" 2>/dev/null || true
-              cp icon-512.png "$d/ic_launcher_round.png" 2>/dev/null || true
-              cp icon-512.png "$d/ic_launcher_foreground.png" 2>/dev/null || true
-            done
-          fi
-          if [ -f icon-192.png ]; then
-            for d in android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi; do
-              cp icon-192.png "$d/ic_launcher.png" 2>/dev/null || true
-              cp icon-192.png "$d/ic_launcher_round.png" 2>/dev/null || true
-            done
-          fi
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          rm -f android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml
+          rm -f android/app/src/main/res/drawable/ic_launcher_background.xml
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            cp icon-512.png android/app/src/main/res/mipmap-$d/ic_launcher.png
+            cp icon-512.png android/app/src/main/res/mipmap-$d/ic_launcher_round.png
+            rm -f android/app/src/main/res/mipmap-$d/ic_launcher_foreground.png
+          done
 
-      - name: Sync Capacitor Android
+      - name: Sync Capacitor
         run: npx cap sync android
-
-      - name: Re-ensure audio & icons after sync
-        run: |
-          cp adhan.mp3 fajr.mp3 www/ 2>/dev/null || true
-          cp adhan.mp3 fajr.mp3 android/app/src/main/res/raw/ 2>/dev/null || true
-          if [ -f icon-512.png ]; then
-            for d in android/app/src/main/res/mipmap-*; do
-              cp icon-512.png "$d/ic_launcher.png" 2>/dev/null || true
-              cp icon-512.png "$d/ic_launcher_round.png" 2>/dev/null || true
-              cp icon-512.png "$d/ic_launcher_foreground.png" 2>/dev/null || true
-            done
-          fi
 
       - name: Build Debug APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
 
-      - name: Upload APK artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: mounsi-apk
