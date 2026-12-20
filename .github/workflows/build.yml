@@ -14,14 +14,62 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
-      - run: test -f adhan.mp3 && test -f fajr.mp3
-      - run: mkdir -p www && cp index.html style.css app.js data.js manifest.json sw.js *.png *.svg www/ 2>/dev/null || true
-      - run: npm install
-      - run: npx cap add android
-      - run: mkdir -p android/app/src/main/res/raw
-      - run: npx cap sync android
-      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
-      - uses: actions/upload-artifact@v4
+
+      - name: Verify audio files
+        run: test -f adhan.mp3 && test -f fajr.mp3
+
+      - name: Prepare www bundle
+        run: |
+          mkdir -p www
+          cp index.html style.css app.js data.js manifest.json sw.js adhan.mp3 fajr.mp3 *.png *.svg www/ 2>/dev/null || true
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Copy adhan audio to res/raw
+        run: |
+          mkdir -p android/app/src/main/res/raw
+          cp adhan.mp3 fajr.mp3 android/app/src/main/res/raw/
+
+      - name: Replace Android app icons
+        run: |
+          if [ -f icon-512.png ]; then
+            for d in android/app/src/main/res/mipmap-*; do
+              cp icon-512.png "$d/ic_launcher.png" 2>/dev/null || true
+              cp icon-512.png "$d/ic_launcher_round.png" 2>/dev/null || true
+              cp icon-512.png "$d/ic_launcher_foreground.png" 2>/dev/null || true
+            done
+          fi
+          if [ -f icon-192.png ]; then
+            for d in android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi; do
+              cp icon-192.png "$d/ic_launcher.png" 2>/dev/null || true
+              cp icon-192.png "$d/ic_launcher_round.png" 2>/dev/null || true
+            done
+          fi
+
+      - name: Sync Capacitor Android
+        run: npx cap sync android
+
+      - name: Re-ensure audio & icons after sync
+        run: |
+          cp adhan.mp3 fajr.mp3 www/ 2>/dev/null || true
+          cp adhan.mp3 fajr.mp3 android/app/src/main/res/raw/ 2>/dev/null || true
+          if [ -f icon-512.png ]; then
+            for d in android/app/src/main/res/mipmap-*; do
+              cp icon-512.png "$d/ic_launcher.png" 2>/dev/null || true
+              cp icon-512.png "$d/ic_launcher_round.png" 2>/dev/null || true
+              cp icon-512.png "$d/ic_launcher_foreground.png" 2>/dev/null || true
+            done
+          fi
+
+      - name: Build Debug APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
         with:
           name: mounsi-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
