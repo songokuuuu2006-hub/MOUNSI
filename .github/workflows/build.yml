@@ -31,6 +31,12 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Add alarm permissions
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n</manifest>#' $M
+          grep SCHEDULE_EXACT_ALARM $M
+
       - name: Copy audio to res/raw
         run: |
           mkdir -p android/app/src/main/res/raw
