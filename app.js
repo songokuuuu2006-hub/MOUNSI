@@ -1,0 +1,95 @@
+const $=s=>document.querySelector(s),M=$('#main'),doc=document.documentElement;
+let S=Object.assign({fav:[],fs:20,dark:0,f:{},last:'home',rem:{on:0,m:'06:00',e:'17:00'},ts:{z:0,n:0,t:33,v:1},pc:null,px:{c:'',k:''},pn:0,pa:0},JSON.parse(localStorage.getItem('mounsi')||'{}'));
+const save=()=>localStorage.setItem('mounsi',JSON.stringify(S));
+const nz=s=>(s||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+const TS=['سبحان الله','الحمد لله','الله أكبر','لا إله إلا الله','أستغفر الله','اللهم صل وسلم على نبينا محمد','لا حول ولا قوة إلا بالله'];
+const G=[['مواقيت الصلاة','prayer','🕌'],['الأذكار','adhkar','📿'],['الأدعية','duas','🤲'],['الأحاديث','hadith','📖'],['القصص','stories','🌙'],['المسبحة','tasbeeh','🔢'],['المفضلة','fav','♥'],['البحث','search','🔍'],['الإعدادات','settings','⚙']];
+const A=[];
+D.d.forEach((x,i)=>A.push({id:'d'+i,ty:'دعاء',t:x[0],s:x[1],c:x[2],k:x[3]}));
+D.h.forEach((x,i)=>A.push({id:'h'+i,ty:'حديث',t:x[0],r:x[1],s:x[2],g:x[3],c:x[4]}));
+D.a.forEach((x,i)=>A.push({id:'a'+i,ty:'ذكر',t:x[0],n:x[1],s:x[2],c:x[3]}));
+D.st.forEach((x,i)=>A.push({id:'s'+i,ty:'قصة',t:x.n,c:'قصة قرآنية',s:x.v,story:i,x:x.ch.map(c=>c[0]+' '+c[1]).join(' ')}));
+function theme(){doc.dataset.theme=S.dark?'dark':'light';doc.style.setProperty('--fs',S.fs+'px')}
+const txt=it=>it.story!=null?it.t:it.t+'\n— '+it.s+(it.r?' | الراوي: '+it.r:'');
+const copy=t=>navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject();
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)}
+const isf=it=>S.fav.includes(it.id);
+const card=it=>`<div class=card data-id=${it.id}><span class=tag>${it.ty} · ${it.c}${it.k?(it.k=='q'?' · من القرآن':' · من السنة'):(it.ty=='دعاء'?' · دعاء عام غير مأثور':'')}</span>${it.story!=null?`<p class=tx>${it.t}</p>`:`<p class=tx>${it.t}</p>`}${it.r?`<div class=m>الراوي: ${it.r}</div>`:''}<div class=m>${it.story!=null?'الآيات':'المصدر'}: ${it.s}</div>${it.g?`<div class=m>الدرجة: ${it.g}</div>`:''}<div class=act><button data-a=f>${isf(it)?'♥ في المفضلة':'♡ أضف للمفضلة'}</button>${it.story!=null?`<button data-a=go data-v="story/${it.story}">اقرأ</button>`:`<button data-a=c>نسخ</button><button data-a=s>مشاركة</button>`}${it.n?`<button data-a=k data-n=0>عدّ 0/${it.n}</button>`:''}</div></div>`;
+const L=(ty,h)=>{const it=A.filter(x=>x.ty==ty),cs=['الكل',...new Set(it.map(x=>x.c))],f=S.f[ty]||'الكل';return `<h2>${h}</h2><div class=chips>${cs.map(c=>`<button class="chip${c==f?' on':''}" data-a=chip data-ty="${ty}" data-c="${c}">${c}</button>`).join('')}</div>`+it.filter(x=>f=='الكل'||x.c==f).map(card).join('')};
+const V={
+home:()=>{const q=D.d.filter(x=>x[3]=='q'),v=q[Math.floor(Date.now()/864e5)%q.length],l=S.last;return `<div class=hero><img src=logo-icon.svg alt="" style="height:84px"><h1 style="margin:4px 0;color:var(--au)">مُؤنسي</h1><div style="opacity:.8">MOUNSI · UMARUX</div><p>أهلاً بك في مُؤنسي، <b>أنسٌ يرافقك إلى الخير</b></p></div><div class="card verse"><span class=tag>آية من القرآن</span><p class=tx>${v[0]}</p><div class=m>${v[1]}</div></div>${l&&!['home','settings'].includes(l)?`<button class=btn data-a=go data-v="${l}">متابعة آخر قراءة</button>`:''}<div class=grid>${G.map(g=>`<a class=tile href="#${g[1]}"><i>${g[2]}</i>${g[0]}</a>`).join('')}</div>`},
+adhkar:()=>L('ذكر','الأذكار اليومية'),
+duas:()=>L('دعاء','مكتبة الأدعية'),
+hadith:()=>L('حديث','الأحاديث النبوية'),
+stories:()=>'<h2>القصص القرآنية</h2>'+A.filter(x=>x.ty=='قصة').map(card).join(''),
+story:p=>{const s=D.st[p];return s?`<button class=btn data-a=go data-v=stories>← القصص</button><h2>${s.n}</h2><div class=m>الآيات: ${s.v}</div>${s.ch.map(c=>`<h3>${c[0]}</h3><p class=tx>${c[1]}</p>`).join('')}<div class=card><span class=tag>ما لم يثبت</span><p>${s.nt}</p></div>`:V.stories()},
+fav:()=>{const f=A.filter(isf);return '<h2>المفضلة</h2>'+(f.map(card).join('')||'<p class=m>لم تضف شيئاً بعد. اضغط ♡ على أي عنصر.</p>')},
+search:()=>'<h2>البحث الشامل</h2><input id=q placeholder="ابحث في الأدعية والأحاديث والأذكار والقصص" autocomplete=off><div id=res></div>',
+tasbeeh:()=>{const t=S.ts;return `<h2>المسبحة الإلكترونية</h2><select id=tz>${TS.map((z,i)=>`<option value=${i}${i==t.z?' selected':''}>${z}</option>`).join('')}</select><label>العدد المستهدف <input id=tt type=number min=1 value=${t.t}></label><button id=tb class=big>${t.n}</button><div class=m id=tp style=text-align:center>الهدف: ${t.t}</div><button class=btn id=tr>إعادة التصفير</button><label><input id=tv type=checkbox ${t.v?'checked':''}> اهتزاز عند الضغط (إن دعمه الجهاز)</label>`},
+prayer:()=>`<h2>مواقيت الصلاة</h2><select id=pc><option value="" disabled${S.pc==null?' selected':''}>اختر مدينتك</option>${opts()}<option value=x${S.pc==='x'?' selected':''}>مدينة أخرى…</option></select><div id=px style="display:${S.pc==='x'?'block':'none'}"><input id=pxc placeholder="City, e.g. London" value="${S.px.c}"><input id=pxk placeholder="Country, e.g. United Kingdom" value="${S.px.k}"><button class=btn id=pxg>عرض المواقيت</button></div><div id=pt class=card></div><label><input id=pn type=checkbox ${S.pn?'checked':''}> إشعار عند دخول وقت الصلاة</label><label><input id=pa type=checkbox ${S.pa?'checked':''}> تشغيل صوت الأذان عند دخول الوقت</label><button class=btn id=ap>🔊 تجربة الأذان</button><button class=btn id=apf>🔊 تجربة أذان الفجر</button><button class=btn id=as>⏹ إيقاف الصوت</button><p class=m>يُسمع الأذان والتطبيق مفتوح أو في الخلفية، وقد يمنعه نظام الهاتف إن كان التطبيق مغلقاً تماماً. بعد التفعيل اضغط «تجربة الأذان» مرة واحدة ليسمح المتصفح بالتشغيل.</p><p class=m>المواقيت من خدمة AlAdhan حسب الطريقة المعتمدة في بلد المدينة. تُحفظ للشهر الحالي ويمكن عرضها دون إنترنت. الإشعار يصل والتطبيق مفتوح أو في الخلفية. تأكد من مواقيت المسجد المحلي.</p>`,
+settings:()=>`<h2>الإعدادات</h2><label>حجم الخط <input id=fs type=range min=16 max=34 value=${S.fs}></label><label><input id=dk type=checkbox ${S.dark?'checked':''}> الوضع الليلي</label><h3>التذكيرات اليومية</h3><label><input id=rn type=checkbox ${S.rem.on?'checked':''}> تفعيل التذكير</label><label>أذكار الصباح <input id=rm type=time value=${S.rem.m}></label><label>أذكار المساء <input id=re type=time value=${S.rem.e}></label><p class=m>يصل التذكير والتطبيق مفتوح أو في الخلفية. التنبيه والتطبيق مغلق تماماً يحتاج خادم إشعارات.</p><p class=m>مُؤنسي · تطوير UMARUX</p>`
+};
+function route(){const h=location.hash.slice(1)||'home',[v,p]=h.split('/');S.last=h;save();document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+v));M.innerHTML=(V[v]||V.home)(p);scrollTo(0,0);if(v=='prayer')showPT()}
+const AUS={};const adhan=(f='adhan')=>AUS[f]||(AUS[f]=new Audio(f+'.mp3'));
+document.addEventListener('click',e=>{const t=S.ts;
+if(e.target.id=='ap'||e.target.id=='apf'){const a=adhan(e.target.id=='apf'?'fajr':'adhan');a.currentTime=0;a.play().then(()=>toast('جارٍ التشغيل')).catch(()=>toast('تعذّر تشغيل الأذان، تأكد من وجود ملف الصوت'));return}
+if(e.target.id=='as'){Object.values(AUS).forEach(a=>a.pause());return}
+if(e.target.id=='pxg'){S.px={c:$('#pxc').value.trim(),k:$('#pxk').value.trim()};save();showPT().then(schedAdhan);return}
+if(e.target.id=='tb'){t.n++;if(t.v&&navigator.vibrate)navigator.vibrate(t.n%t.t==0?[100,50,100]:25);e.target.textContent=t.n;$('#tp').textContent=t.n>=t.t?'اكتمل الهدف ✓':'الهدف: '+t.t;save();return}
+if(e.target.id=='tr'){t.n=0;$('#tb').textContent=0;$('#tp').textContent='الهدف: '+t.t;save();return}
+const b=e.target.closest('[data-a]');if(!b)return;const c=b.closest('.card'),it=c&&A.find(x=>x.id==c.dataset.id),a=b.dataset.a;
+if(a=='f'){const i=S.fav.indexOf(it.id);i<0?S.fav.push(it.id):S.fav.splice(i,1);save();b.textContent=i<0?'♥ في المفضلة':'♡ أضف للمفضلة';if(location.hash=='#fav')route()}
+else if(a=='c')copy(txt(it)).then(()=>toast('تم النسخ'),()=>toast('تعذّر النسخ'));
+else if(a=='s')navigator.share?navigator.share({title:'مُؤنسي',text:txt(it)}).catch(()=>{}):copy(txt(it)).then(()=>toast('تم النسخ (المشاركة غير مدعومة)'),()=>{});
+else if(a=='k'){let n=+b.dataset.n+1;if(n>it.n)n=0;b.dataset.n=n;b.textContent=`عدّ ${n}/${it.n}`}
+else if(a=='go')location.hash=b.dataset.v;
+else if(a=='chip'){S.f[b.dataset.ty]=b.dataset.c;save();route()}});
+document.addEventListener('input',e=>{const i=e.target.id;
+if(i=='q'){const q=nz(e.target.value.trim());$('#res').innerHTML=q?(A.filter(x=>nz([x.t,x.c,x.s,x.r,x.x].join(' ')).includes(q)).slice(0,60).map(card).join('')||'<p class=m>لا نتائج</p>'):''}
+if(i=='fs'){S.fs=+e.target.value;theme();save()}});
+document.addEventListener('change',e=>{const t=S.ts,i=e.target.id,v=e.target;
+if(i=='tz'){t.z=+v.value;t.n=0;$('#tb').textContent=0}
+if(i=='tt'){t.t=Math.max(1,+v.value||33);$('#tp').textContent='الهدف: '+t.t}
+if(i=='tv')t.v=v.checked?1:0;
+if(i=='dk'){S.dark=v.checked?1:0;theme()}
+if(i=='rn'){S.rem.on=v.checked?1:0;if(v.checked&&window.Notification)Notification.requestPermission()}
+if(i=='pc'){S.pc=v.value==='x'?'x':+v.value;$('#px').style.display=S.pc==='x'?'block':'none';save();showPT().then(schedAdhan)}
+if(i=='pa'){S.pa=v.checked?1:0;setTimeout(schedAdhan,300);if(v.checked){const a=adhan();a.muted=true;a.play().then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false})}}
+if(i=='pn'){S.pn=v.checked?1:0;setTimeout(schedAdhan,300);if(v.checked&&window.Notification)Notification.requestPermission()}
+if(i=='rm')S.rem.m=v.value;if(i=='re')S.rem.e=v.value;save()});
+function notify(b){if(window.Notification&&Notification.permission=='granted')navigator.serviceWorker.ready.then(r=>r.showNotification('مُؤنسي',{body:b,icon:'icon-192.png'}));else toast(b)}
+setInterval(()=>{if(!S.rem.on)return;const d=new Date(),hm=d.toTimeString().slice(0,5);[['m','حان وقت أذكار الصباح'],['e','حان وقت أذكار المساء']].forEach(([x,n])=>{const k=d.toDateString()+hm+x;if(S.rem[x]==hm&&S.rl!=k){S.rl=k;save();notify(n)}})},20000);
+const CI=[['الدار البيضاء','Casablanca','Morocco',21],['الرباط','Rabat','Morocco',21],['فاس','Fes','Morocco',21],['مراكش','Marrakech','Morocco',21],['طنجة','Tangier','Morocco',21],['أكادير','Agadir','Morocco',21],['مكناس','Meknes','Morocco',21],['وجدة','Oujda','Morocco',21],['تطوان','Tetouan','Morocco',21],['القنيطرة','Kenitra','Morocco',21],['سلا','Sale','Morocco',21],['آسفي','Safi','Morocco',21],['الجديدة','El Jadida','Morocco',21],['الناظور','Nador','Morocco',21],['بني ملال','Beni Mellal','Morocco',21],['العيون','Laayoune','Morocco',21],['ورزازات','Ouarzazate','Morocco',21],['الحسيمة','Al Hoceima','Morocco',21],['المحمدية','Mohammedia','Morocco',21],['الجزائر','Algiers','Algeria',19],['وهران','Oran','Algeria',19],['تونس','Tunis','Tunisia',18],['القاهرة','Cairo','Egypt',5],['مكة المكرمة','Makkah','Saudi Arabia',4],['الرياض','Riyadh','Saudi Arabia',4],['دبي','Dubai','United Arab Emirates',16],['عمّان','Amman','Jordan',23],['إسطنبول','Istanbul','Turkey',13],['باريس','Paris','France',12],['مدريد','Madrid','Spain',3],['بروكسل','Brussels','Belgium',3],['الداخلة','Dakhla','Morocco',21],['السمارة','Smara','Morocco',21],['بوجدور','Boujdour','Morocco',21],['طرفاية','Tarfaya','Morocco',21],['كلميم','Guelmim','Morocco',21],['طانطان','Tan-Tan','Morocco',21],['سيدي إفني','Sidi Ifni','Morocco',21],['تيزنيت','Tiznit','Morocco',21],['تارودانت','Taroudant','Morocco',21],['الرشيدية','Errachidia','Morocco',21],['زاكورة','Zagora','Morocco',21],['تنغير','Tinghir','Morocco',21],['ميدلت','Midelt','Morocco',21],['خنيفرة','Khenifra','Morocco',21],['أزرو','Azrou','Morocco',21],['إفران','Ifrane','Morocco',21],['صفرو','Sefrou','Morocco',21],['تازة','Taza','Morocco',21],['جرسيف','Guercif','Morocco',21],['بركان','Berkane','Morocco',21],['تاوريرت','Taourirt','Morocco',21],['العرائش','Larache','Morocco',21],['القصر الكبير','Ksar El Kebir','Morocco',21],['أصيلة','Asilah','Morocco',21],['شفشاون','Chefchaouen','Morocco',21],['وزان','Ouezzane','Morocco',21],['الخميسات','Khemisset','Morocco',21],['تمارة','Temara','Morocco',21],['سطات','Settat','Morocco',21],['برشيد','Berrechid','Morocco',21],['خريبكة','Khouribga','Morocco',21],['وادي زم','Oued Zem','Morocco',21],['قلعة السراغنة','Kelaa des Sraghna','Morocco',21],['الصويرة','Essaouira','Morocco',21],['اليوسفية','Youssoufia','Morocco',21],['بن جرير','Ben Guerir','Morocco',21],['أزيلال','Azilal','Morocco',21],['الفنيدق','Fnideq','Morocco',21],['مرتيل','Martil','Morocco',21],['المضيق','Mdiq','Morocco',21],['تاونات','Taounate','Morocco',21],['الصخيرات','Skhirat','Morocco',21],['تيفلت','Tiflet','Morocco',21],['سيدي سليمان','Sidi Slimane','Morocco',21],['سيدي قاسم','Sidi Kacem','Morocco',21]];
+const opts=()=>{const o=f=>CI.map((c,i)=>[c,i]).filter(([c])=>f(c)).sort((a,b)=>a[0][0].localeCompare(b[0][0],'ar')).map(([c,i])=>`<option value=${i}${S.pc===i?' selected':''}>${c[0]}</option>`).join('');return `<optgroup label="المغرب">${o(c=>c[2]=='Morocco')}</optgroup><optgroup label="دول أخرى">${o(c=>c[2]!='Morocco')}</optgroup>`};
+const PN=[['Fajr','الفجر'],['Sunrise','الشروق'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
+const loc=()=>{if(S.pc==='x')return S.px.c&&S.px.k?[S.px.c,S.px.k,3]:null;const c=CI[S.pc];return c?[c[1],c[2],c[3]]:null};
+const locLabel=()=>S.pc==='x'?S.px.c:CI[S.pc][0];
+const hm=t=>String(t).slice(0,5),mins=t=>+hm(t).slice(0,2)*60+ +hm(t).slice(3,5);
+async function getCal(){const l=loc();if(!l)return null;const d=new Date(),y=d.getFullYear(),m=d.getMonth()+1,k=l.join('|')+'|'+y+'-'+m;
+if(S.cal&&S.cal.k==k)return S.cal.d;
+try{const r=await fetch(`https://api.aladhan.com/v1/calendarByCity/${y}/${m}?city=${encodeURIComponent(l[0])}&country=${encodeURIComponent(l[1])}&method=${l[2]}`),j=await r.json();if(j.code==200&&j.data&&j.data.length){S.cal={k,d:j.data.map(x=>x.timings)};save();return S.cal.d}}catch(e){}
+return null}
+const today=async()=>{const c=await getCal();return c?c[new Date().getDate()-1]||null:null};
+const LN=()=>window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()?Capacitor.Plugins.LocalNotifications:null;
+async function schedAdhan(){const L=LN();if(!L||!(S.pa||S.pn)||!loc())return;
+try{const p=await L.requestPermissions();if(p.display!='granted'){toast('فعّل إذن الإشعارات للتطبيق');return}
+try{const ex=await L.checkExactNotificationSetting();if(ex.exact_alarm!='granted')await L.changeExactNotificationSetting()}catch(e){}
+await L.createChannel({id:'fajr',name:'أذان الفجر',importance:5,sound:'fajr.mp3',vibration:true});
+await L.createChannel({id:'adhan',name:'الأذان',importance:5,sound:'adhan.mp3',vibration:true});
+await L.createChannel({id:'prayer',name:'تنبيه الصلاة',importance:4,vibration:true});
+const pe=await L.getPending();if(pe.notifications.length)await L.cancel({notifications:pe.notifications});
+const cal=await getCal();if(!cal)return;const now=new Date(),y=now.getFullYear(),m=now.getMonth(),list=[];let id=1;
+cal.forEach((t,di)=>PN.forEach(([k,n])=>{if(k=='Sunrise'||!t[k])return;const[h,mi]=hm(t[k]).split(':').map(Number),at=new Date(y,m,di+1,h,mi,0);if(at>now)list.push({id:id++,title:'مُؤنسي',body:'حان وقت صلاة '+n,channelId:S.pa?(k=='Fajr'?'fajr':'adhan'):'prayer',schedule:{at,allowWhileIdle:true}})}));
+if(list.length)await L.schedule({notifications:list});toast('تمت جدولة '+list.length+' تنبيهاً')}catch(e){toast('تعذّرت جدولة الأذان')}}
+let PT=null,PD='';
+async function refreshPT(){PT=await today();PD=new Date().toDateString()}
+async function showPT(){const e=$('#pt');if(!e)return;if(!loc()){e.innerHTML='<p class=m>اختر مدينتك لعرض المواقيت.</p>';return}
+e.innerHTML='<p class=m>جارٍ التحميل…</p>';const t=await today();if(!$('#pt'))return;PT=t||PT;
+if(!t){e.innerHTML='<p class=m>تعذّر تحميل المواقيت. اتصل بالإنترنت مرة واحدة ثم أعد المحاولة، وتأكد من اسم المدينة.</p>';return}
+const d=new Date(),n=d.getHours()*60+d.getMinutes(),nx=PN.find(p=>p[0]!='Sunrise'&&mins(t[p[0]])>n);
+e.innerHTML=`<p class=m>${locLabel()} · اليوم</p>`+PN.map(p=>`<div class="row${nx&&nx[0]==p[0]?' nx':''}"><b>${p[1]}</b><span>${hm(t[p[0]])}</span></div>`).join('')+`<p class=m>${nx?'الصلاة القادمة: '+nx[1]:'انتهت صلوات اليوم، القادمة: الفجر'}</p>`}
+setInterval(()=>{const d=new Date();if(PD!=d.toDateString())refreshPT();if(LN()||!S.pn||!PT)return;const cur=d.toTimeString().slice(0,5);PN.forEach(([k,n])=>{const key=d.toDateString()+k;if(k!='Sunrise'&&PT[k]&&hm(PT[k])==cur&&S.pl!=key){S.pl=key;save();notify('حان وقت صلاة '+n);if(S.pa){const a=adhan(k=='Fajr'?'fajr':'adhan');a.currentTime=0;a.play().catch(()=>{})}}})},20000);
+theme();addEventListener('hashchange',route);route();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{scope:'/'}));
+
+refreshPT().then(schedAdhan);
