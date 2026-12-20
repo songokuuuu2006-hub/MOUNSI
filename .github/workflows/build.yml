@@ -2,6 +2,9 @@ name: Build APK
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -34,7 +37,7 @@ jobs:
       - name: Add alarm permissions
         run: |
           M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n</manifest>#' $M
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <uses-permission android:name="android.permission.WAKE_LOCK" />\n</manifest>#' $M
           grep SCHEDULE_EXACT_ALARM $M
 
       - name: Copy audio to res/raw
@@ -53,6 +56,29 @@ jobs:
             rm -f android/app/src/main/res/mipmap-$d/ic_launcher_foreground.png
           done
 
+      - name: Notification icon
+        run: |
+          pip install pillow
+          python3 - <<'EOF'
+          from PIL import Image
+          src = Image.open('icon-192.png').convert('RGBA')
+          sizes = {'mdpi':24,'hdpi':36,'xhdpi':48,'xxhdpi':72,'xxxhdpi':96}
+          for d, s in sizes.items():
+              im = src.resize((s, s), Image.LANCZOS)
+              out = Image.new('RGBA', (s, s), (0, 0, 0, 0))
+              px = im.load(); o = out.load()
+              for x in range(s):
+                  for y in range(s):
+                      r, g, b, a = px[x, y]
+                      lum = (r + g + b) / 3
+                      if a > 40 and lum > 90:
+                          o[x, y] = (255, 255, 255, 255)
+              out.save(f'android/app/src/main/res/mipmap-{d}/ic_stat_icon.png')
+          EOF
+          cat > capacitor.config.json <<'EOF'
+          {"appId":"com.umarux.mounsi","appName":"مؤنسي","webDir":"www","plugins":{"LocalNotifications":{"smallIcon":"ic_stat_icon","iconColor":"#D4AF6A"}}}
+          EOF
+
       - name: Sync Capacitor
         run: npx cap sync android
 
@@ -64,3 +90,10 @@ jobs:
         with:
           name: mounsi-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: مؤنسي (آخر نسخة)
+          files: android/app/build/outputs/apk/debug/app-debug.apk
