@@ -84,11 +84,12 @@ jobs:
               }
             }
 
-            static PendingIntent pi(Context c, int id, String type, String name) {
+            static PendingIntent pi(Context c, int id, String type, String name, long expectedAt) {
               Intent i = new Intent(c, AdhanReceiver.class);
               i.setAction("com.umarux.mounsi.ADHAN." + id);
               i.putExtra("type", type);
               i.putExtra("name", name);
+              i.putExtra("expectedAt", expectedAt);
               return PendingIntent.getBroadcast(c, id, i,
                   PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
             }
@@ -98,7 +99,8 @@ jobs:
               Intent show = new Intent(c, MainActivity.class);
               PendingIntent sp = PendingIntent.getActivity(c, 0, show,
                   PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-              am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, sp), pi(c, id, type, name));
+              AdhanScheduler.log(c, "alarm set id=" + id + " expected=" + at + " now=" + System.currentTimeMillis());
+              am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, sp), pi(c, id, type, name, at));
             }
 
             static int scheduleAll(Context c, JSONArray arr) {
@@ -124,7 +126,7 @@ jobs:
                 for (int i = 0; i < arr.length(); i++) {
                   JSONObject o = arr.optJSONObject(i);
                   if (o == null) continue;
-                  PendingIntent p = pi(c, o.optInt("id"), "", "");
+                  PendingIntent p = pi(c, o.optInt("id"), "", "", 0L);
                   am.cancel(p);
                   p.cancel();
                 }
@@ -265,7 +267,11 @@ jobs:
             public void onReceive(Context c, Intent i) {
               String type = i.getStringExtra("type");
               String name = i.getStringExtra("name");
-              AdhanScheduler.log(c, "receiver fired: " + type);
+              long expectedAt = i.getLongExtra("expectedAt", 0L);
+              long firedAt = System.currentTimeMillis();
+              AdhanScheduler.log(c, "receiver fired: " + type + " delayMs=" +
+                  (expectedAt > 0 ? firedAt - expectedAt : -1) +
+                  " expected=" + expectedAt + " actual=" + firedAt);
               if ("notify".equals(type)) {
                 AdhanService.postNote(c, name, false);
                 return;
@@ -323,6 +329,7 @@ jobs:
           import android.graphics.Bitmap;
           import android.graphics.BitmapFactory;
           import android.media.AudioAttributes;
+          import android.media.AudioManager;
           import android.media.MediaPlayer;
           import android.net.Uri;
           import android.os.Build;
@@ -452,9 +459,13 @@ jobs:
               }
               try {
                 mp = new MediaPlayer();
+                AudioManager audio = (AudioManager) getSystemService(AUDIO_SERVICE);
+                int alarmVolume = audio.getStreamVolume(AudioManager.STREAM_ALARM);
+                int maxAlarmVolume = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM);
+                AdhanScheduler.log(this, "alarm volume=" + alarmVolume + "/" + maxAlarmVolume);
                 mp.setAudioAttributes(new AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                     .build());
                 AssetFileDescriptor fd = getResources().openRawResourceFd(res);
                 mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
@@ -476,7 +487,9 @@ jobs:
                 });
                 mp.prepare();
                 mp.start();
-                AdhanScheduler.log(this, "playing " + rn);
+                AdhanScheduler.log(this, "player started=" + mp.isPlaying() +
+                    " durationMs=" + mp.getDuration() + " alarmVolume=" +
+                    audio.getStreamVolume(AudioManager.STREAM_ALARM));
               } catch (Exception e) {
                 AdhanScheduler.log(this, "play error: " + e);
                 stopAll();
