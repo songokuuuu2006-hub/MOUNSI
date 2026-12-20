@@ -59,10 +59,30 @@ jobs:
           import android.app.PendingIntent;
           import android.content.Context;
           import android.content.Intent;
+          import android.content.SharedPreferences;
           import org.json.JSONArray;
           import org.json.JSONObject;
 
           public class AdhanScheduler {
+
+            static void log(Context c, String m) {
+              try {
+                SharedPreferences sp = c.getSharedPreferences("adhan_log", Context.MODE_PRIVATE);
+                String old = sp.getString("log", "");
+                String line = new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US)
+                    .format(new java.util.Date()) + " " + m;
+                String[] parts = old.isEmpty() ? new String[0] : old.split("\n");
+                StringBuilder sb = new StringBuilder();
+                int start = Math.max(0, parts.length - 14);
+                for (int i = start; i < parts.length; i++) {
+                  sb.append(parts[i]).append("\n");
+                }
+                sb.append(line);
+                sp.edit().putString("log", sb.toString()).apply();
+              } catch (Exception e) {
+                // ignore
+              }
+            }
 
             static PendingIntent pi(Context c, int id, String type, String name) {
               Intent i = new Intent(c, AdhanReceiver.class);
@@ -92,6 +112,7 @@ jobs:
                 setOne(c, o.optInt("id"), at, o.optString("type", "adhan"), o.optString("name", ""));
                 n++;
               }
+              log(c, "scheduled " + n + " alarms");
               return n;
             }
 
@@ -121,6 +142,7 @@ jobs:
           import android.content.Intent;
           import android.os.Build;
           import androidx.core.app.NotificationManagerCompat;
+          import androidx.core.content.ContextCompat;
           import com.getcapacitor.JSArray;
           import com.getcapacitor.JSObject;
           import com.getcapacitor.Plugin;
@@ -172,6 +194,7 @@ jobs:
                 int s = call.getInt("seconds", 120);
                 AdhanScheduler.setOne(getContext(), 9999,
                     System.currentTimeMillis() + s * 1000L, "adhan", "اختبار");
+                AdhanScheduler.log(getContext(), "test alarm set +" + s + "s");
                 call.resolve();
               } catch (Exception e) {
                 call.reject(String.valueOf(e));
@@ -190,7 +213,7 @@ jobs:
             }
 
             @PluginMethod
-            public void status(PluginCall call) {
+            public void getLog(PluginCall call) {
               Context c = getContext();
               AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
               JSObject r = new JSObject();
@@ -198,9 +221,34 @@ jobs:
               if (Build.VERSION.SDK_INT >= 31) {
                 exact = am.canScheduleExactAlarms();
               }
+              long next = 0;
+              AlarmManager.AlarmClockInfo ni = am.getNextAlarmClock();
+              if (ni != null) {
+                next = ni.getTriggerTime();
+              }
               r.put("exact", exact);
               r.put("notif", NotificationManagerCompat.from(c).areNotificationsEnabled());
+              r.put("next", next);
+              r.put("log", c.getSharedPreferences("adhan_log", Context.MODE_PRIVATE).getString("log", ""));
               call.resolve(r);
+            }
+
+            @PluginMethod
+            public void keepAlive(PluginCall call) {
+              try {
+                boolean on = call.getBoolean("on", true);
+                Context c = getContext();
+                c.getSharedPreferences("adhan", Context.MODE_PRIVATE).edit().putBoolean("keep", on).apply();
+                Intent i = new Intent(c, KeepAliveService.class);
+                if (on) {
+                  ContextCompat.startForegroundService(c, i);
+                } else {
+                  c.stopService(i);
+                }
+                call.resolve();
+              } catch (Exception e) {
+                call.reject(String.valueOf(e));
+              }
             }
           }
           JAVA_END
@@ -217,6 +265,7 @@ jobs:
             public void onReceive(Context c, Intent i) {
               String type = i.getStringExtra("type");
               String name = i.getStringExtra("name");
+              AdhanScheduler.log(c, "receiver fired: " + type);
               if ("notify".equals(type)) {
                 AdhanService.postNote(c, name, false);
                 return;
@@ -226,7 +275,9 @@ jobs:
               s.putExtra("name", name);
               try {
                 ContextCompat.startForegroundService(c, s);
+                AdhanScheduler.log(c, "service requested");
               } catch (Exception e) {
+                AdhanScheduler.log(c, "FGS blocked: " + e);
                 AdhanService.postNote(c, name, true);
               }
             }
@@ -238,16 +289,21 @@ jobs:
           import android.content.BroadcastReceiver;
           import android.content.Context;
           import android.content.Intent;
+          import android.content.SharedPreferences;
+          import androidx.core.content.ContextCompat;
           import org.json.JSONArray;
 
           public class BootReceiver extends BroadcastReceiver {
             @Override
             public void onReceive(Context c, Intent i) {
               try {
-                String s = c.getSharedPreferences("adhan", Context.MODE_PRIVATE).getString("items", "[]");
-                AdhanScheduler.scheduleAll(c, new JSONArray(s));
+                SharedPreferences sp = c.getSharedPreferences("adhan", Context.MODE_PRIVATE);
+                AdhanScheduler.scheduleAll(c, new JSONArray(sp.getString("items", "[]")));
+                if (sp.getBoolean("keep", false)) {
+                  ContextCompat.startForegroundService(c, new Intent(c, KeepAliveService.class));
+                }
               } catch (Exception e) {
-                // ignore
+                AdhanScheduler.log(c, "boot error: " + e);
               }
             }
           }
@@ -278,6 +334,7 @@ jobs:
             static final String CH_FG = "adhan_fg";
             static final String CH_NOTE = "prayer_note";
             static final String CH_FB = "adhan_fb";
+            static final String CH_KEEP = "adhan_keep";
             static final int NID = 7001;
             private MediaPlayer mp;
 
@@ -316,6 +373,9 @@ jobs:
               f.setSound(Uri.parse("android.resource://" + c.getPackageName() + "/raw/adhan"),
                   new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
               nm.createNotificationChannel(f);
+              NotificationChannel k = new NotificationChannel(CH_KEEP, "تشغيل الأذان في الخلفية", NotificationManager.IMPORTANCE_MIN);
+              k.setSound(null, null);
+              nm.createNotificationChannel(k);
             }
 
             static void postNote(Context c, String name, boolean withSound) {
@@ -364,10 +424,18 @@ jobs:
                   .addAction(0, "إيقاف الأذان", sp)
                   .build();
 
-              if (Build.VERSION.SDK_INT >= 29) {
-                startForeground(NID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
-              } else {
-                startForeground(NID, n);
+              try {
+                if (Build.VERSION.SDK_INT >= 29) {
+                  startForeground(NID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+                } else {
+                  startForeground(NID, n);
+                }
+                AdhanScheduler.log(this, "service started");
+              } catch (Exception e) {
+                AdhanScheduler.log(this, "startForeground failed: " + e);
+                postNote(this, name, true);
+                stopSelf();
+                return START_NOT_STICKY;
               }
               play(type);
               return START_NOT_STICKY;
@@ -378,6 +446,7 @@ jobs:
               String rn = "fajr".equals(type) ? "fajr" : "adhan";
               int res = getResources().getIdentifier(rn, "raw", getPackageName());
               if (res == 0) {
+                AdhanScheduler.log(this, "raw file not found: " + rn);
                 stopAll();
                 return;
               }
@@ -400,13 +469,16 @@ jobs:
                 mp.setOnErrorListener(new MediaPlayer.OnErrorListener() {
                   @Override
                   public boolean onError(MediaPlayer m, int what, int extra) {
+                    AdhanScheduler.log(AdhanService.this, "media error " + what + "/" + extra);
                     stopAll();
                     return true;
                   }
                 });
                 mp.prepare();
                 mp.start();
+                AdhanScheduler.log(this, "playing " + rn);
               } catch (Exception e) {
+                AdhanScheduler.log(this, "play error: " + e);
                 stopAll();
               }
             }
@@ -445,11 +517,58 @@ jobs:
             }
           }
           JAVA_END
+          cat > $D/KeepAliveService.java <<'JAVA_END'
+          package com.umarux.mounsi;
+
+          import android.app.Notification;
+          import android.app.Service;
+          import android.content.Intent;
+          import android.content.pm.ServiceInfo;
+          import android.os.Build;
+          import android.os.IBinder;
+          import androidx.core.app.NotificationCompat;
+
+          public class KeepAliveService extends Service {
+            static final int NID = 7002;
+
+            @Override
+            public int onStartCommand(Intent i, int flags, int startId) {
+              AdhanService.channels(this);
+              Notification n = new NotificationCompat.Builder(this, AdhanService.CH_KEEP)
+                  .setSmallIcon(AdhanService.smallIcon(this))
+                  .setColor(0xFFD4AF6A)
+                  .setContentTitle("مُؤنسي")
+                  .setContentText("الأذان مفعّل")
+                  .setPriority(NotificationCompat.PRIORITY_MIN)
+                  .setOngoing(true)
+                  .setContentIntent(AdhanService.openApp(this))
+                  .build();
+              try {
+                if (Build.VERSION.SDK_INT >= 34) {
+                  startForeground(NID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+                } else {
+                  startForeground(NID, n);
+                }
+                AdhanScheduler.log(this, "keepalive on");
+              } catch (Exception e) {
+                AdhanScheduler.log(this, "keepalive failed: " + e);
+                stopSelf();
+              }
+              return START_STICKY;
+            }
+
+            @Override
+            public IBinder onBind(Intent intent) {
+              return null;
+            }
+          }
+          JAVA_END
           python3 - <<'PY_END'
           p = 'android/app/src/main/AndroidManifest.xml'
           s = open(p, encoding='utf-8').read()
           perms = ['SCHEDULE_EXACT_ALARM', 'POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED',
-                   'WAKE_LOCK', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_MEDIA_PLAYBACK']
+                   'WAKE_LOCK', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_MEDIA_PLAYBACK',
+                   'FOREGROUND_SERVICE_SPECIAL_USE']
           add = ''
           for x in perms:
               if 'android.permission.' + x + '"' not in s:
@@ -463,6 +582,9 @@ jobs:
               '        </intent-filter>\n'
               '    </receiver>\n'
               '    <service android:name="com.umarux.mounsi.AdhanService" android:exported="false" android:foregroundServiceType="mediaPlayback" />\n'
+              '    <service android:name="com.umarux.mounsi.KeepAliveService" android:exported="false" android:foregroundServiceType="specialUse">\n'
+              '        <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="prayer_time_alarm" />\n'
+              '    </service>\n'
           )
           assert '</application>' in s and '</manifest>' in s
           s = s.replace('</application>', comps + '    </application>', 1)
