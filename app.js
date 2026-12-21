@@ -149,7 +149,7 @@ cal.forEach((t,di)=>PN.forEach(([k,n])=>{if(k=='Sunrise'||!t[k]||!(S.prayerEnabl
 if(S.fastReminder){const d=new Date();for(let off=0;off<14;off++){const day=new Date(d.getFullYear(),d.getMonth(),d.getDate()+off);if(day.getDay()===1||day.getDay()===4){day.setHours(8,0,0,0);if(day.getTime()>now)list.push({id:id++,at:day.getTime(),name:day.getDay()===1?'تذكير بصيام يوم الاثنين':'تذكير بصيام يوم الخميس',type:'notify'})}}}
 if(!list.length){try{await NP('cancelAll')}catch(e){}toast('لا توجد تنبيهات مختارة');return}
 await TO(NP('schedule',{items:list}),10000);
-toast('تمت جدولة '+list.length+' إشعاراً لمواقيت الصلاة');
+toast('تمت جدولة '+list.length+' إشعاراً');
 }catch(e){toast('تعذّرت جدولة إشعارات الصلاة: '+(e&&e.message||e))}}
 let PT=null,PD='';
 async function refreshPT(){PT=await today();PD=new Date().toDateString();updateNextPrayer()}
@@ -157,7 +157,7 @@ async function showPT(){const e=$('#pt');if(!e)return;if(!loc()){e.innerHTML='<p
 e.innerHTML='<p class=m>جارٍ التحميل…</p>';const t=await today();if(!$('#pt'))return;PT=t||PT;
 if(!t){e.innerHTML='<p class=m>تعذّر تحميل المواقيت. اتصل بالإنترنت مرة واحدة ثم أعد المحاولة، وتأكد من اسم المدينة.</p>';return}
 const d=new Date(),n=d.getHours()*60+d.getMinutes(),nx=PN.find(p=>p[0]!='Sunrise'&&mins(t[p[0]])>n);
-e.innerHTML=`<p class=m>${locLabel()} · اليوم</p>`+PN.map(p=>`<div class="row${nx&&nx[0]==p[0]?' nx':''}"><b>${p[1]}</b><span>${hm(t[p[0]])}</span></div>`).join('')+`<p class=m>${nx?'الصلاة القادمة: '+nx[1]:'انتهت صلوات اليوم، القادمة: الفجر'}</p>`;updateNextPrayer()
+e.innerHTML=`<p class=m>${locLabel()} · اليوم</p>`+PN.map(p=>`<div class="row${nx&&nx[0]==p[0]?' nx':''}"><b>${p[1]}</b><span>${hm(t[p[0]])}</span></div>`).join('')+`<p class=m>${nx?'الصلاة القادمة: '+nx[1]:'انتهت صلوات اليوم، القادمة: الفجر'}</p>`;updateNextPrayer()}
 setInterval(()=>{const d=new Date();if(PD!=d.toDateString())refreshPT();if(LN()||!S.pn||!PT)return;const cur=d.toTimeString().slice(0,5);PN.forEach(([k,n])=>{const key=d.toDateString()+k;if(k!='Sunrise'&&(S.prayerEnabled?.[k]??true)&&PT[k]&&hm(PT[k])==cur&&S.pl!=key){S.pl=key;save();notify('حان وقت صلاة '+n)}})},20000);
 theme();addEventListener('hashchange',route);route();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{scope:'/'}));
