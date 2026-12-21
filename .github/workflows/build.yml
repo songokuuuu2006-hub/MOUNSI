@@ -460,12 +460,12 @@ jobs:
               try {
                 mp = new MediaPlayer();
                 AudioManager audio = (AudioManager) getSystemService(AUDIO_SERVICE);
-                int alarmVolume = audio.getStreamVolume(AudioManager.STREAM_ALARM);
-                int maxAlarmVolume = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM);
-                AdhanScheduler.log(this, "alarm volume=" + alarmVolume + "/" + maxAlarmVolume);
+                int mediaVolume = audio.getStreamVolume(AudioManager.STREAM_MUSIC);
+                int maxMediaVolume = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+                AdhanScheduler.log(this, "media volume=" + mediaVolume + "/" + maxMediaVolume);
                 mp.setAudioAttributes(new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                     .build());
                 AssetFileDescriptor fd = getResources().openRawResourceFd(res);
                 mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength());
