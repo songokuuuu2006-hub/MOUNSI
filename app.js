@@ -18,11 +18,12 @@ const isf=it=>S.fav.includes(it.id);
 const card=it=>`<div class=card data-id=${it.id}><span class=tag>${it.ty} · ${it.c}${it.k?(it.k=='q'?' · من القرآن':' · من السنة'):(it.ty=='دعاء'?' · دعاء عام غير مأثور':'')}</span>${it.story!=null?`<p class=tx>${it.t}</p>`:`<p class=tx>${it.t}</p>`}${it.r?`<div class=m>الراوي: ${it.r}</div>`:''}<div class=m>${it.story!=null?'الآيات':'المصدر'}: ${it.s}</div>${it.g?`<div class=m>الدرجة: ${it.g}</div>`:''}<div class=act><button data-a=f>${isf(it)?'♥ في المفضلة':'♡ أضف للمفضلة'}</button>${it.story!=null?`<button data-a=go data-v="story/${it.story}">اقرأ</button>`:`<button data-a=c>نسخ</button><button data-a=s>مشاركة</button>`}${it.n?`<button data-a=k data-n=0>عدّ 0/${it.n}</button>`:''}</div></div>`;
 const L=(ty,h)=>{const it=A.filter(x=>x.ty==ty),cs=['الكل',...new Set(it.map(x=>x.c))],f=S.f[ty]||'الكل';return `<h2>${h}</h2><div class=chips>${cs.map(c=>`<button class="chip${c==f?' on':''}" data-a=chip data-ty="${ty}" data-c="${c}">${c}</button>`).join('')}</div>`+it.filter(x=>f=='الكل'||x.c==f).map(card).join('')};
 const V={
-home:()=>{const q=D.d.filter(x=>x[3]=='q'),v=q[Math.floor(Date.now()/864e5)%q.length],l=S.last;return `<div class=hero><img src=logo-icon.svg alt="" style="height:84px"><h1 style="margin:4px 0;color:var(--au)">مُؤنسي</h1><div style="opacity:.8">MOUNSI · UMARUX</div><p>أهلاً بك في مُؤنسي، <b>أنسٌ يرافقك إلى الخير</b></p></div><div class="card verse"><span class=tag>آية من القرآن</span><p class=tx>${v[0]}</p><div class=m>${v[1]}</div></div>${l&&!['home','settings'].includes(l)?`<button class=btn data-a=go data-v="${l}">متابعة آخر قراءة</button>`:''}<div class=grid>${G.map(g=>`<a class=tile href="#${g[1]}"><i>${g[2]}</i>${g[0]}</a>`).join('')}</div>`},
+home:()=>{const q=D.d.filter(x=>x[3]=='q'),v=q[Math.floor(Date.now()/864e5)%q.length],l=S.last;return `<div class=hero><img src=logo-icon.svg alt="" style="height:84px"><h1 style="margin:4px 0;color:var(--au)">مُؤنسي</h1><div style="opacity:.8">MOUNSI · UMARUX</div><p>أهلاً بك في مُؤنسي، <b>أنسٌ يرافقك إلى الخير</b></p></div><div class=card id=nextPrayer>اختر مدينتك من قسم الصلاة لعرض الصلاة القادمة.</div><div class="card verse"><span class=tag>آية من القرآن</span><p class=tx>${v[0]}</p><div class=m>${v[1]}</div></div>${l&&!['home','settings'].includes(l)?`<button class=btn data-a=go data-v="${l}">متابعة آخر قراءة</button>`:''}<div class=grid>${G.map(g=>`<a class=tile href="#${g[1]}"><i>${g[2]}</i>${g[0]}</a>`).join('')}</div>`},
 adhkar:()=>L('ذكر','الأذكار اليومية'),
 duas:()=>L('دعاء','مكتبة الأدعية'),
 hadith:()=>L('حديث','الأحاديث النبوية'),
-stories:()=>'<h2>القصص القرآنية</h2>'+A.filter(x=>x.ty=='قصة').map(card).join(''),
+stories:()=>'<h2>القصص القرآنية</h2><button class=btn data-a=go data-v=seerah>السيرة النبوية</button>'+A.filter(x=>x.ty=='قصة').map(card).join(''),
+seerah:()=>'<h2>السيرة النبوية</h2><div id=seerahList></div>',
 story:p=>{const s=D.st[p];return s?`<button class=btn data-a=go data-v=stories>← القصص</button><h2>${s.n}</h2><div class=m>الآيات: ${s.v}</div>${s.ch.map(c=>`<h3>${c[0]}</h3><p class=tx>${c[1]}</p>`).join('')}<div class=card><span class=tag>ما لم يثبت</span><p>${s.nt}</p></div>`:V.stories()},
 fav:()=>{const f=A.filter(isf);return '<h2>المفضلة</h2>'+(f.map(card).join('')||'<p class=m>لم تضف شيئاً بعد. اضغط ♡ على أي عنصر.</p>')},
 search:()=>'<h2>البحث الشامل</h2><input id=q placeholder="ابحث في المحتوى المحفوظ" autocomplete=off><div id=res></div>',
@@ -103,6 +104,23 @@ if(i=='pn'){S.pn=v.checked?1:0;setTimeout(schedAdhan,300);if(v.checked&&window.N
 if(v.dataset.prayer){S.prayerEnabled=S.prayerEnabled||{};S.prayerEnabled[v.dataset.prayer]=v.checked?1:0;save();setTimeout(schedAdhan,250)}
 if(i=='accent'){S.accent=v.value;doc.style.setProperty('--au',v.value);save()}
 if(i=='rm')S.rem.m=v.value;if(i=='re')S.rem.e=v.value;save()});
+document.addEventListener("click",e=>{
+ const id=e.target.id;
+ if(id==="qiblaStart"){startQibla();return}
+ if(id==="loadSurah"){loadQuranSurah($("#surah").value,false);return}
+ if(id==="downloadSurah"){loadQuranSurah($("#surah").value,true);return}
+ if(id==="searchQuran"){searchQuran();return}
+ if(id==="nextQuiz"){S.quizIndex=((S.quizIndex||0)+1)%QUIZ.length;save();showQuiz();return}
+ if(id==="calcZakat"){const amount=Number($("#zakatAmount").value||0);$("#zakatResult").textContent=$("#zakatEligible").checked&&amount>0?"الزكاة التقديرية: "+(amount*.025).toFixed(2)+" درهم":"تأكد من تحقق النصاب والحول قبل اعتماد الحساب.";return}
+ if(e.target.dataset.tafsir){showTafsir(e.target.dataset.tafsir);return}
+ if(e.target.dataset.saveayah){S.quranLast={surah:+($("#surah").value||S.quranLast?.surah||1),ayah:+e.target.dataset.saveayah};save();toast("تم حفظ موضع القراءة");return}
+ if(e.target.dataset.quiz!==undefined){const q=QUIZ[(S.quizIndex||0)%QUIZ.length],ok=+e.target.dataset.quiz===q.a;$("#quizAnswer").textContent=ok?"إجابة صحيحة ✓":"ليست الإجابة الصحيحة؛ حاول مراجعة المعلومة.";M.querySelectorAll("[data-quiz]").forEach(b=>b.disabled=true);return}
+});
+document.addEventListener("change",e=>{
+ if(e.target.dataset.daily!==undefined){S.daily=S.daily||{};S.daily[e.target.dataset.daily]=e.target.checked?1:0;save();updateDaily()}
+ if(e.target.id==="fastReminder"){S.fastReminder=e.target.checked?1:0;save();if(HAS())schedAdhan();toast(e.target.checked?"تم تفعيل تذكير الاثنين والخميس":"تم إيقاف تذكير الصيام")}
+});
+
 function notify(b){if(window.Notification&&Notification.permission=='granted')navigator.serviceWorker.ready.then(r=>r.showNotification('مُؤنسي',{body:b,icon:'icon-192.png'}));else toast(b)}
 setInterval(()=>{if(!S.rem.on)return;const d=new Date(),hm=d.toTimeString().slice(0,5);[['m','حان وقت أذكار الصباح'],['e','حان وقت أذكار المساء']].forEach(([x,n])=>{const k=d.toDateString()+hm+x;if(S.rem[x]==hm&&S.rl!=k){S.rl=k;save();notify(n)}})},20000);
 const CI=[['الدار البيضاء','Casablanca','Morocco',21],['الرباط','Rabat','Morocco',21],['فاس','Fes','Morocco',21],['مراكش','Marrakech','Morocco',21],['طنجة','Tangier','Morocco',21],['أكادير','Agadir','Morocco',21],['مكناس','Meknes','Morocco',21],['وجدة','Oujda','Morocco',21],['تطوان','Tetouan','Morocco',21],['القنيطرة','Kenitra','Morocco',21],['سلا','Sale','Morocco',21],['آسفي','Safi','Morocco',21],['الجديدة','El Jadida','Morocco',21],['الناظور','Nador','Morocco',21],['بني ملال','Beni Mellal','Morocco',21],['العيون','Laayoune','Morocco',21],['ورزازات','Ouarzazate','Morocco',21],['الحسيمة','Al Hoceima','Morocco',21],['المحمدية','Mohammedia','Morocco',21],['الجزائر','Algiers','Algeria',19],['وهران','Oran','Algeria',19],['تونس','Tunis','Tunisia',18],['القاهرة','Cairo','Egypt',5],['مكة المكرمة','Makkah','Saudi Arabia',4],['الرياض','Riyadh','Saudi Arabia',4],['دبي','Dubai','United Arab Emirates',16],['عمّان','Amman','Jordan',23],['إسطنبول','Istanbul','Turkey',13],['باريس','Paris','France',12],['مدريد','Madrid','Spain',3],['بروكسل','Brussels','Belgium',3],['الداخلة','Dakhla','Morocco',21],['السمارة','Smara','Morocco',21],['بوجدور','Boujdour','Morocco',21],['طرفاية','Tarfaya','Morocco',21],['كلميم','Guelmim','Morocco',21],['طانطان','Tan-Tan','Morocco',21],['سيدي إفني','Sidi Ifni','Morocco',21],['تيزنيت','Tiznit','Morocco',21],['تارودانت','Taroudant','Morocco',21],['الرشيدية','Errachidia','Morocco',21],['زاكورة','Zagora','Morocco',21],['تنغير','Tinghir','Morocco',21],['ميدلت','Midelt','Morocco',21],['خنيفرة','Khenifra','Morocco',21],['أزرو','Azrou','Morocco',21],['إفران','Ifrane','Morocco',21],['صفرو','Sefrou','Morocco',21],['تازة','Taza','Morocco',21],['جرسيف','Guercif','Morocco',21],['بركان','Berkane','Morocco',21],['تاوريرت','Taourirt','Morocco',21],['العرائش','Larache','Morocco',21],['القصر الكبير','Ksar El Kebir','Morocco',21],['أصيلة','Asilah','Morocco',21],['شفشاون','Chefchaouen','Morocco',21],['وزان','Ouezzane','Morocco',21],['الخميسات','Khemisset','Morocco',21],['تمارة','Temara','Morocco',21],['سطات','Settat','Morocco',21],['برشيد','Berrechid','Morocco',21],['خريبكة','Khouribga','Morocco',21],['وادي زم','Oued Zem','Morocco',21],['قلعة السراغنة','Kelaa des Sraghna','Morocco',21],['الصويرة','Essaouira','Morocco',21],['اليوسفية','Youssoufia','Morocco',21],['بن جرير','Ben Guerir','Morocco',21],['أزيلال','Azilal','Morocco',21],['الفنيدق','Fnideq','Morocco',21],['مرتيل','Martil','Morocco',21],['المضيق','Mdiq','Morocco',21],['تاونات','Taounate','Morocco',21],['الصخيرات','Skhirat','Morocco',21],['تيفلت','Tiflet','Morocco',21],['سيدي سليمان','Sidi Slimane','Morocco',21],['سيدي قاسم','Sidi Kacem','Morocco',21]];
@@ -127,7 +145,8 @@ try{const L=LN();if(L){const p=await L.requestPermissions();if(p.display!='grant
 const now=Date.now(),list=[];let id=1;
 for(const off of [0,1]){const cal=await getCal(off);if(!cal)continue;const t0=new Date(),y=t0.getFullYear(),m=t0.getMonth()+off;
 cal.forEach((t,di)=>PN.forEach(([k,n])=>{if(k=='Sunrise'||!t[k]||!(S.prayerEnabled?.[k]??true))return;const[h,mi]=hm(t[k]).split(':').map(Number),at=new Date(y,m,di+1,h,mi,0).getTime();if(at>now)list.push({id:id++,at,name:n,type:'notify'})}))}
-if(!list.length){toast('تعذّر تحميل المواقيت، اتصل بالإنترنت');return}
+if(S.fastReminder){const d=new Date();for(let off=0;off<14;off++){const day=new Date(d.getFullYear(),d.getMonth(),d.getDate()+off);if(day.getDay()===1||day.getDay()===4){day.setHours(8,0,0,0);if(day.getTime()>now)list.push({id:id++,at:day.getTime(),name:day.getDay()===1?'تذكير بصيام يوم الاثنين':'تذكير بصيام يوم الخميس',type:'notify'})}}}
+if(!list.length){try{await NP('cancelAll')}catch(e){}toast('لا توجد تنبيهات مختارة');return}
 await TO(NP('schedule',{items:list}),10000);
 toast('تمت جدولة '+list.length+' إشعاراً لمواقيت الصلاة');
 }catch(e){toast('تعذّرت جدولة إشعارات الصلاة: '+(e&&e.message||e))}}
