@@ -658,7 +658,7 @@ jobs:
           root = pathlib.Path('android/app/src/main/res')
           transparent = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/pWQAAAAASUVORK5CYII=')
           (root / 'drawable/mounsi_splash_clear.png').write_bytes(transparent)
-          (root / 'drawable/mounsi_splash_bg.xml').write_text('''<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item android:drawable="#073D32" /></layer-list>''', encoding='utf-8')
+          (root / 'drawable/mounsi_splash_bg.xml').write_text('''<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item><shape android:shape="rectangle"><solid android:color="#073D32" /></shape></item></layer-list>''', encoding='utf-8')
           p = root / 'values/styles.xml'
           s = p.read_text(encoding='utf-8')
           m = re.search(r'(<style\s+name="AppTheme\.NoActionBarLaunch"[^>]*>)(.*?)(</style>)', s, re.S)
