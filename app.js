@@ -248,7 +248,7 @@ const NP=(m,o)=>{const C=window.Capacitor;if(C&&C.nativePromise)return C.nativeP
 const TO=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('انتهت المهلة، التطبيق ما جاوبش')),ms))]);
 const LN=()=>window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()?Capacitor.Plugins.LocalNotifications:null;
 async function schedAdhan(){if(!HAS())return;
-if(!S.pn&&!S.fastReminder){try{await NP('cancelAll')}catch(e){}return}
+if(!S.pn&&!S.fastReminder){try{await NP('cancelAll')}catch(e){}try{await NP('clearPrayerWidget')}catch(e){}return}
 if(S.pn&&!loc())return;
 try{const L=LN();if(L){const p=await L.requestPermissions();if(p.display!='granted'){toast('فعّل إذن الإشعارات للتطبيق');return}}
 const now=Date.now(),list=[];let id=1;
