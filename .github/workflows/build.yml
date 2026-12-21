@@ -650,6 +650,47 @@ jobs:
             rm -f android/app/src/main/res/mipmap-$d/ic_launcher_foreground.png
           done
 
+      - name: Customize native launch splash
+        run: |
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/values-v31
+          python3 - <<'PY'
+          import base64, pathlib, re
+          root = pathlib.Path('android/app/src/main/res')
+          transparent = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/pWQAAAAASUVORK5CYII=')
+          (root / 'drawable/mounsi_splash_clear.png').write_bytes(transparent)
+          (root / 'drawable/mounsi_splash_bg.xml').write_text('''<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item android:drawable="#073D32" /></layer-list>''', encoding='utf-8')
+          p = root / 'values/styles.xml'
+          s = p.read_text(encoding='utf-8')
+          m = re.search(r'(<style\\s+name="AppTheme\\.NoActionBarLaunch"[^>]*>)(.*?)(</style>)', s, re.S)
+          if not m:
+              raise SystemExit('AppTheme.NoActionBarLaunch not found; refusing to build with an unverified splash theme')
+          body = m.group(2)
+          items = {
+              'windowSplashScreenBackground': '#073D32',
+              'windowSplashScreenAnimatedIcon': '@drawable/mounsi_splash_clear',
+              'postSplashScreenTheme': '@style/AppTheme.NoActionBar',
+              'android:windowBackground': '@drawable/mounsi_splash_bg'
+          }
+          for name, value in items.items():
+              pat = rf'<item\\s+name="{re.escape(name)}">.*?</item>'
+              item = f'<item name="{name}">{value}</item>'
+              if re.search(pat, body, re.S):
+                  body = re.sub(pat, item, body, count=1, flags=re.S)
+              else:
+                  body += '\\n        ' + item
+          s = s[:m.start(2)] + body + s[m.end(2):]
+          p.write_text(s, encoding='utf-8')
+          v31 = root / 'values-v31/styles.xml'
+          v31.write_text('''<resources>
+            <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+              <item name="windowSplashScreenBackground">#073D32</item>
+              <item name="windowSplashScreenAnimatedIcon">@drawable/mounsi_splash_clear</item>
+              <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+            </style>
+          </resources>''', encoding='utf-8')
+          print('Native splash: dark emerald background, old icon suppressed; web intro follows.')
+          PY
+
       - name: Notification icon
         continue-on-error: true
         run: |
