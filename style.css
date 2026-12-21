@@ -83,3 +83,13 @@ html.mounsi-native.mounsi-splash-done #mounsiSplash{opacity:0;pointer-events:non
 [data-theme=dark] .name-number{background:#123b31;color:var(--au)}
 [data-theme=dark] .name-text{color:var(--au)}
 nav i{font-family:Amiri,Cairo,serif;font-style:normal;font-weight:700}
+
+
+/* Arabic word tiles in the bottom navigation */
+nav.main-nav{height:68px;align-items:center;gap:3px;padding:7px 5px;justify-content:space-around;bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+nav.main-nav a{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;height:100%;font-size:10px;line-height:1.2;color:#fff9}
+nav.main-nav .nav-word{display:flex;align-items:center;justify-content:center;width:100%;max-width:58px;min-height:43px;padding:4px 2px;border:1px solid #e6c477;border-radius:13px;background:linear-gradient(145deg,#185447,#073d32);color:#f7e8c2;font-family:Amiri,Cairo,serif;font-size:clamp(9px,2.6vw,12px);font-weight:700;white-space:nowrap;box-shadow:inset 0 0 0 2px #ffffff0b,0 2px 5px #0002}
+nav.main-nav a.on .nav-word{background:linear-gradient(145deg,#f2dfad,#dfbd70);color:#073d32;border-color:#fff0c5;box-shadow:0 2px 9px #0003,inset 0 0 0 2px #ffffff70}
+nav.main-nav a.nav-home .nav-word{min-height:49px;max-width:62px;border-radius:15px;border-width:2px;background:linear-gradient(145deg,#f2dfad,#dfbd70);color:#073d32;font-size:clamp(10px,2.8vw,13px);box-shadow:0 3px 9px #0004,inset 0 0 0 2px #ffffff70}
+nav.main-nav a.nav-home.on .nav-word{background:linear-gradient(145deg,#fff0c8,#e6c477)}
+@media(max-width:360px){nav.main-nav{gap:1px;padding-inline:3px}nav.main-nav .nav-word{font-size:9px;padding-inline:1px}}
