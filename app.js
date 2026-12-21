@@ -46,12 +46,13 @@ function initFeatureViews(v){
  if(v==="prayer"){M.querySelectorAll("[data-prayer]").forEach(x=>x.checked=(S.prayerEnabled?.[x.dataset.prayer]??true))}
  if(v==="quran")initQuran();
  if(v==="quiz")showQuiz();
- if(v==="names"){$("#namesList").innerHTML=NAMES.map((x,i)=>"<div class=card><b>"+(i+1)+". "+x[0]+"</b><p class=m>"+x[1]+"</p></div>").join("")+"<p class=m>هذه قائمة مختارة كبداية، وتحتاج مراجعة القائمة الكاملة ومعانيها قبل اعتمادها نهائياً.</p>"}
+ if(v==="names")initNames()
  if(v==="daily")initDaily();
  if(v==="worship")$("#fastReminder").checked=!!S.fastReminder;
  if(v==="seerah")$("#seerahList").innerHTML=SEERAH.map(x=>"<div class=card><b>"+x[0]+"</b><p>"+x[1]+"</p></div>").join("");
  if(v==="home")updateNextPrayer();
 }
+async function initNames(){const box=$("#namesList");if(!box)return;box.textContent="جارٍ تحميل أسماء الله الحسنى…";try{let data=JSON.parse(localStorage.getItem("mounsi_names99")||"null");if(!data){const r=await fetch("https://api.aladhan.com/v1/asmaAlHusna");const j=await r.json();if(j.code!==200)throw Error("API");data=j.data;localStorage.setItem("mounsi_names99",JSON.stringify(data))}box.innerHTML=data.map((x,i)=>"<div class=card><b>"+(x.number||i+1)+". "+esc(x.name||x.transliteration||"")+"</b><p class=m>"+esc(x.en?.meaning||x.meaning||x.translation||"")+"</p></div>").join("")}catch(e){box.textContent="تعذر تحميل الأسماء حالياً. حاول الاتصال بالإنترنت."}}
 function showQuiz(){const q=QUIZ[(S.quizIndex||0)%QUIZ.length];$("#quizBox").innerHTML="<b>"+q.q+"</b>"+q.o.map((x,i)=>"<button class=btn data-quiz='"+i+"' style='display:block;width:100%;margin-top:8px'>"+x+"</button>").join("")+"<p id=quizAnswer class=m></p>"}
 function initDaily(){if(S.dailyDate!==new Date().toDateString()){S.dailyDate=new Date().toDateString();S.daily={};save()}const tasks=["أذكار الصباح","أذكار المساء","ورد القرآن","الصلاة في وقتها","دعاء اليوم","عمل خير"];$("#dailyList").innerHTML=tasks.map((x,i)=>"<label><input type=checkbox data-daily='"+i+"' "+(S.daily?.[i]?"checked":"")+"> "+x+"</label>").join("");updateDaily()}
 async function initQuran(){
@@ -102,7 +103,7 @@ if(i=='rn'){S.rem.on=v.checked?1:0;if(v.checked&&window.Notification)Notificatio
 if(i=='pc'){S.pc=v.value==='x'?'x':+v.value;$('#px').style.display=S.pc==='x'?'block':'none';save();showPT().then(schedAdhan)}
 if(i=='pn'){S.pn=v.checked?1:0;setTimeout(schedAdhan,300);if(v.checked&&window.Notification)Notification.requestPermission()}
 if(v.dataset.prayer){S.prayerEnabled=S.prayerEnabled||{};S.prayerEnabled[v.dataset.prayer]=v.checked?1:0;save();setTimeout(schedAdhan,250)}
-if(i=='accent'){S.accent=v.value;doc.style.setProperty('--au',v.value);save()}
+if(i=='accent'){S.accent=v.value;doc.style.setProperty('--au',v.value);doc.style.setProperty('--accent',v.value);save()}
 if(i=='rm')S.rem.m=v.value;if(i=='re')S.rem.e=v.value;save()});
 document.addEventListener("click",e=>{
  const id=e.target.id;
@@ -151,14 +152,14 @@ await TO(NP('schedule',{items:list}),10000);
 toast('تمت جدولة '+list.length+' إشعاراً لمواقيت الصلاة');
 }catch(e){toast('تعذّرت جدولة إشعارات الصلاة: '+(e&&e.message||e))}}
 let PT=null,PD='';
-async function refreshPT(){PT=await today();PD=new Date().toDateString()}
+async function refreshPT(){PT=await today();PD=new Date().toDateString();updateNextPrayer()}
 async function showPT(){const e=$('#pt');if(!e)return;if(!loc()){e.innerHTML='<p class=m>اختر مدينتك لعرض المواقيت.</p>';return}
 e.innerHTML='<p class=m>جارٍ التحميل…</p>';const t=await today();if(!$('#pt'))return;PT=t||PT;
 if(!t){e.innerHTML='<p class=m>تعذّر تحميل المواقيت. اتصل بالإنترنت مرة واحدة ثم أعد المحاولة، وتأكد من اسم المدينة.</p>';return}
 const d=new Date(),n=d.getHours()*60+d.getMinutes(),nx=PN.find(p=>p[0]!='Sunrise'&&mins(t[p[0]])>n);
-e.innerHTML=`<p class=m>${locLabel()} · اليوم</p>`+PN.map(p=>`<div class="row${nx&&nx[0]==p[0]?' nx':''}"><b>${p[1]}</b><span>${hm(t[p[0]])}</span></div>`).join('')+`<p class=m>${nx?'الصلاة القادمة: '+nx[1]:'انتهت صلوات اليوم، القادمة: الفجر'}</p>`}
+e.innerHTML=`<p class=m>${locLabel()} · اليوم</p>`+PN.map(p=>`<div class="row${nx&&nx[0]==p[0]?' nx':''}"><b>${p[1]}</b><span>${hm(t[p[0]])}</span></div>`).join('')+`<p class=m>${nx?'الصلاة القادمة: '+nx[1]:'انتهت صلوات اليوم، القادمة: الفجر'}</p>`;updateNextPrayer()
 setInterval(()=>{const d=new Date();if(PD!=d.toDateString())refreshPT();if(LN()||!S.pn||!PT)return;const cur=d.toTimeString().slice(0,5);PN.forEach(([k,n])=>{const key=d.toDateString()+k;if(k!='Sunrise'&&PT[k]&&hm(PT[k])==cur&&S.pl!=key){S.pl=key;save();notify('حان وقت صلاة '+n)}})},20000);
 theme();addEventListener('hashchange',route);route();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{scope:'/'}));
 
-refreshPT().then(schedAdhan);
+refreshPT().then(()=>{updateNextPrayer();schedAdhan()});
