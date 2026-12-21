@@ -10,7 +10,7 @@ D.d.forEach((x,i)=>A.push({id:'d'+i,ty:'دعاء',t:x[0],s:x[1],c:x[2],k:x[3]}))
 D.h.forEach((x,i)=>A.push({id:'h'+i,ty:'حديث',t:x[0],r:x[1],s:x[2],g:x[3],c:x[4]}));
 D.a.forEach((x,i)=>A.push({id:'a'+i,ty:'ذكر',t:x[0],n:x[1],s:x[2],c:x[3]}));
 D.st.forEach((x,i)=>A.push({id:'s'+i,ty:'قصة',t:x.n,c:'قصة قرآنية',s:x.v,story:i,x:x.ch.map(c=>c[0]+' '+c[1]).join(' ')}));
-function theme(){doc.dataset.theme=S.dark?'dark':'light';doc.style.setProperty('--fs',S.fs+'px')}
+function theme(){doc.dataset.theme=S.dark?'dark':'light';doc.style.setProperty('--fs',S.fs+'px');if(S.accent){doc.style.setProperty('--g',S.accent);doc.style.setProperty('--g2',S.accent)}}
 const txt=it=>it.story!=null?it.t:it.t+'\n— '+it.s+(it.r?' | الراوي: '+it.r:'');
 const copy=t=>navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject();
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)}
@@ -103,7 +103,7 @@ if(i=='rn'){S.rem.on=v.checked?1:0;if(v.checked&&window.Notification)Notificatio
 if(i=='pc'){S.pc=v.value==='x'?'x':+v.value;$('#px').style.display=S.pc==='x'?'block':'none';save();showPT().then(schedAdhan)}
 if(i=='pn'){S.pn=v.checked?1:0;setTimeout(schedAdhan,300);if(v.checked&&window.Notification)Notification.requestPermission()}
 if(v.dataset.prayer){S.prayerEnabled=S.prayerEnabled||{};S.prayerEnabled[v.dataset.prayer]=v.checked?1:0;save();setTimeout(schedAdhan,250)}
-if(i=='accent'){S.accent=v.value;doc.style.setProperty('--au',v.value);doc.style.setProperty('--accent',v.value);save()}
+if(i=='accent'){S.accent=v.value;doc.style.setProperty('--g',v.value);doc.style.setProperty('--g2',v.value);save()}
 if(i=='rm')S.rem.m=v.value;if(i=='re')S.rem.e=v.value;save()});
 document.addEventListener("click",e=>{
  const id=e.target.id;
