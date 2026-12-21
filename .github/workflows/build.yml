@@ -65,6 +65,14 @@ jobs:
               registerPlugin(AdhanPlugin.class);
               super.onCreate(savedInstanceState);
             }
+
+            @Override
+            public void onBackPressed() {
+              if (getBridge() != null && getBridge().getWebView() != null) {
+                getBridge().getWebView().evaluateJavascript(
+                    "window.dispatchEvent(new Event('mounsiBackButton'))", null);
+              }
+            }
           }
           JAVA_END
           cat > $D/AdhanScheduler.java <<'JAVA_END'
