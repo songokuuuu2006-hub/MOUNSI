@@ -57,6 +57,7 @@ jobs:
           package com.umarux.mounsi;
 
           import android.os.Bundle;
+          import androidx.activity.OnBackPressedCallback;
           import com.getcapacitor.BridgeActivity;
 
           public class MainActivity extends BridgeActivity {
@@ -64,14 +65,15 @@ jobs:
             public void onCreate(Bundle savedInstanceState) {
               registerPlugin(AdhanPlugin.class);
               super.onCreate(savedInstanceState);
-            }
-
-            @Override
-            public void onBackPressed() {
-              if (getBridge() != null && getBridge().getWebView() != null) {
-                getBridge().getWebView().evaluateJavascript(
-                    "window.dispatchEvent(new Event('mounsiBackButton'))", null);
-              }
+              getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                @Override
+                public void handleOnBackPressed() {
+                  if (getBridge() != null && getBridge().getWebView() != null) {
+                    getBridge().getWebView().evaluateJavascript(
+                        "window.dispatchEvent(new Event('mounsiBackButton'))", null);
+                  }
+                }
+              });
             }
           }
           JAVA_END
