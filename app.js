@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s),M=$('#main'),doc=document.documentElement;
-let S=Object.assign({fav:[],fs:20,dark:0,f:{},last:'home',rem:{on:0,m:'06:00',e:'17:00'},af:{Fajr:0,Dhuhr:0,Asr:0,Maghrib:0,Isha:0},ts:{z:0,n:0,t:33,v:1},pc:null,px:{c:'',k:''},pn:0,pa:0},JSON.parse(localStorage.getItem('mounsi')||'{}'));
+let S=Object.assign({fav:[],fs:20,dark:0,f:{},last:'home',rem:{on:0,m:'06:00',e:'17:00'},af:{Fajr:0,Dhuhr:0,Asr:0,Maghrib:0,Isha:0},prayerEnabled:{Fajr:1,Dhuhr:1,Asr:1,Maghrib:1,Isha:1},ts:{z:0,n:0,t:33,v:1},pc:null,px:{c:'',k:''},pn:0,pa:0},JSON.parse(localStorage.getItem('mounsi')||'{}'));
 if(!S.af)S.af={Fajr:S.pa?1:0,Dhuhr:S.pa?1:0,Asr:S.pa?1:0,Maghrib:S.pa?1:0,Isha:S.pa?1:0};
 const save=()=>localStorage.setItem('mounsi',JSON.stringify(S));
 const nz=s=>(s||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
@@ -37,7 +37,47 @@ tasbeeh:()=>{const t=S.ts;return `<h2>المسبحة الإلكترونية</h2>
 prayer:()=>`<h2>الصلاة والقبلة</h2><select id=pc><option value="" disabled${S.pc==null?' selected':''}>اختر مدينتك</option>${opts()}<option value=x${S.pc==='x'?' selected':''}>مدينة أخرى…</option></select><div id=px style="display:${S.pc==='x'?'block':'none'}"><input id=pxc placeholder="City" value="${S.px.c}"><input id=pxk placeholder="Country" value="${S.px.k}"><button class=btn id=pxg>عرض المواقيت</button></div><div id=pt class=card></div><label><input id=pn type=checkbox ${S.pn?'checked':''}> تفعيل إشعارات الصلاة</label><h3>اختيار الصلوات</h3>${[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']].map(([k,n])=>`<label><input type=checkbox data-prayer="${k}" ${(S.prayerEnabled?.[k]??true)?'checked':''}> إشعار ${n}</label>`).join('')}<p class=m>الإشعارات مستقلة عن الصوت. الضغط على الإشعار يفتح مُؤنسي.</p><a class=tile href="#qibla">🧭 بوصلة القبلة</a><p class=m>المواقيت من AlAdhan حسب المدينة والطريقة المعتمدة. تحقق من مواقيت المسجد المحلي.</p>`,
 settings:()=>`<h2>الإعدادات</h2><label>حجم الخط <input id=fs type=range min=16 max=34 value=${S.fs}></label><label><input id=dk type=checkbox ${S.dark?'checked':''}> الوضع الليلي</label><label>لون الواجهة <input id=accent type=color value="${S.accent||'#0b6b50'}"></label><h3>التذكيرات اليومية</h3><label><input id=rn type=checkbox ${S.rem.on?'checked':''}> تفعيل التذكير</label><label>أذكار الصباح <input id=rm type=time value=${S.rem.m}></label><label>أذكار المساء <input id=re type=time value=${S.rem.e}></label><p class=m>الإشعارات في الخلفية تعتمد على صلاحيات النظام. المحتوى الذي يتم تنزيله يبقى متاحاً دون إنترنت.</p><p class=m>مُؤنسي · تطوير UMARUX</p>`
 };
-function route(){const h=location.hash.slice(1)||'home',[v,p]=h.split('/');S.last=h;save();document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+v));M.innerHTML=(V[v]||V.home)(p);scrollTo(0,0);if(v=='prayer')showPT()}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const QUIZ=[{q:"كم عدد سور القرآن الكريم؟",o:["110","114","120"],a:1},{q:"ما السورة التي تسمى أم الكتاب؟",o:["الفاتحة","البقرة","الإخلاص"],a:0},{q:"كم عدد أركان الإسلام؟",o:["4","5","6"],a:1},{q:"ما الشهر الذي يصوم فيه المسلمون؟",o:["شعبان","رمضان","شوال"],a:1},{q:"ما اسم الغار الذي نزل فيه الوحي أول مرة؟",o:["ثور","حراء","أحد"],a:1}];
+const NAMES=[["الرحمن","واسع الرحمة"],["الرحيم","كثير الرحمة بعباده"],["الملك","المالك المتصرف"],["القدوس","المنزه عن كل نقص"],["السلام","السالم من كل نقص"],["المؤمن","الذي يؤمّن عباده"],["المهيمن","الرقيب الحافظ"],["العزيز","الغالب الذي لا يُغلب"],["الجبار","العلي القاهر"],["المتكبر","المتعالي عن صفات الخلق"],["الخالق","الذي أوجد الخلق"],["البارئ","الذي خلق الخلق"],["المصور","الذي صوّر المخلوقات"],["الغفار","كثير المغفرة"],["الوهاب","كثير العطاء"],["الرزاق","الذي يرزق خلقه"],["الفتاح","الذي يفتح أبواب الرحمة"],["العليم","المحيط بكل شيء علماً"],["السميع","الذي يسمع كل شيء"],["البصير","الذي يرى كل شيء"]];
+const SEERAH=[["مولد النبي ﷺ","وُلد محمد بن عبد الله ﷺ في مكة عام الفيل."],["بداية الوحي","نزل الوحي عليه ﷺ في غار حراء، وكانت أول الآيات من سورة العلق."],["الدعوة في مكة","دعا النبي ﷺ إلى توحيد الله وصبر على أذى المشركين."],["الهجرة إلى المدينة","هاجر ﷺ إلى المدينة، وبدأ بناء مجتمع المسلمين."],["بناء المسجد والمؤاخاة","بنى المسجد النبوي وآخى بين المهاجرين والأنصار."],["فتح مكة","دخل النبي ﷺ مكة، وعفا عن كثير ممن آذوه."],["حجة الوداع","أدى النبي ﷺ حجة الوداع وأوصى بالتمسك بكتاب الله وحسن معاملة الناس."]];
+function initFeatureViews(v){
+ if(v==="prayer"){M.querySelectorAll("[data-prayer]").forEach(x=>x.checked=(S.prayerEnabled?.[x.dataset.prayer]??true))}
+ if(v==="quran")initQuran();
+ if(v==="quiz")showQuiz();
+ if(v==="names"){$("#namesList").innerHTML=NAMES.map((x,i)=>"<div class=card><b>"+(i+1)+". "+x[0]+"</b><p class=m>"+x[1]+"</p></div>").join("")+"<p class=m>هذه قائمة مختارة كبداية، وتحتاج مراجعة القائمة الكاملة ومعانيها قبل اعتمادها نهائياً.</p>"}
+ if(v==="daily")initDaily();
+ if(v==="worship")$("#fastReminder").checked=!!S.fastReminder;
+ if(v==="seerah")$("#seerahList").innerHTML=SEERAH.map(x=>"<div class=card><b>"+x[0]+"</b><p>"+x[1]+"</p></div>").join("");
+ if(v==="home")updateNextPrayer();
+}
+function showQuiz(){const q=QUIZ[(S.quizIndex||0)%QUIZ.length];$("#quizBox").innerHTML="<b>"+q.q+"</b>"+q.o.map((x,i)=>"<button class=btn data-quiz='"+i+"' style='display:block;width:100%;margin-top:8px'>"+x+"</button>").join("")+"<p id=quizAnswer class=m></p>"}
+function initDaily(){if(S.dailyDate!==new Date().toDateString()){S.dailyDate=new Date().toDateString();S.daily={};save()}const tasks=["أذكار الصباح","أذكار المساء","ورد القرآن","الصلاة في وقتها","دعاء اليوم","عمل خير"];$("#dailyList").innerHTML=tasks.map((x,i)=>"<label><input type=checkbox data-daily='"+i+"' "+(S.daily?.[i]?"checked":"")+"> "+x+"</label>").join("");updateDaily()}
+async function initQuran(){
+ const sel=$("#surah"),status=$("#quranStatus"),last=$("#lastRead");if(!sel)return;
+ if(S.quranLast)last.textContent="آخر موضع: سورة "+S.quranLast.surah+"، الآية "+S.quranLast.ayah;
+ status.textContent="جارٍ تحميل فهرس السور…";
+ try{let data=JSON.parse(localStorage.getItem("mounsi_surah_list")||"null");if(!data){const r=await fetch("https://api.alquran.cloud/v1/surah"),j=await r.json();if(j.code!==200)throw Error("API");data=j.data;localStorage.setItem("mounsi_surah_list",JSON.stringify(data))}
+ sel.innerHTML="<option value=''>اختر السورة</option>"+data.map(x=>"<option value='"+x.number+"' "+(S.quranLast?.surah==x.number?"selected":"")+">"+x.number+". "+esc(x.name)+" ("+x.numberOfAyahs+" آية)</option>").join("");
+ status.textContent="اختر سورة للقراءة. يمكن حفظ السور التي تختارها دون إنترنت.";
+ if(S.quranLast?.surah)loadQuranSurah(S.quranLast.surah,false);
+ }catch(e){status.textContent="تعذر تحميل الفهرس. تحقق من الإنترنت."}
+}
+async function loadQuranSurah(n,offline){
+ const box=$("#quranText"),status=$("#quranStatus");if(!box||!n)return;box.innerHTML="<p class=m>جارٍ تحميل السورة…</p>";let data=null;
+ try{data=JSON.parse(localStorage.getItem("mounsi_quran_"+n)||"null")}catch(e){}
+ if(!data||offline){try{const r=await fetch("https://api.alquran.cloud/v1/surah/"+n+"/quran-uthmani"),j=await r.json();if(j.code!==200)throw Error("API");data=j.data;localStorage.setItem("mounsi_quran_"+n,JSON.stringify(data))}catch(e){if(!data){box.innerHTML="<p class=m>تعذر تحميل السورة. اتصل بالإنترنت أو افتح سورة سبق حفظها.</p>";return}}}
+ S.quranLast={surah:+n,ayah:1};save();
+ box.innerHTML="<h3>"+esc(data.name)+"</h3><audio controls preload=none style='width:100%' src='https://cdn.islamic.network/quran/audio-surah/64/ar.alafasy/"+n+".mp3'></audio>"+data.ayahs.map(a=>"<div class=card><p class=tx style='line-height:2.2'>"+esc(a.text)+" <small>﴿"+a.numberInSurah+"﴾</small></p><button class=btn data-tafsir='"+a.number+"'>التفسير الميسر</button><div id='tafsir-"+a.number+"' class=m></div><button class=btn data-saveayah='"+a.numberInSurah+"'>حفظ موضع القراءة هنا</button></div>").join("");
+ status.textContent="السورة متاحة؛ اضغط حفظ السورة للاحتفاظ بها دون إنترنت.";
+}
+async function searchQuran(){const q=$("#quranSearch").value.trim(),out=$("#quranResults");if(!q)return;out.textContent="جارٍ البحث…";try{const r=await fetch("https://api.alquran.cloud/v1/search/"+encodeURIComponent(q)+"/all/quran-uthmani"),j=await r.json();if(j.code!==200)throw Error("API");out.innerHTML=j.data.matches.slice(0,30).map(a=>"<div class=card><p class=tx>"+esc(a.text)+"</p><p class=m>سورة "+esc(a.surah.name)+" · الآية "+a.numberInSurah+"</p></div>").join("")||"لا توجد نتائج."}catch(e){out.textContent="تعذر البحث حالياً."}}
+async function showTafsir(n){const box=$("#tafsir-"+n);if(!box)return;box.textContent="جارٍ تحميل التفسير الميسر…";try{const r=await fetch("https://api.alquran.cloud/v1/ayah/"+n+"/ar.muyassar"),j=await r.json();if(j.code!==200)throw Error("API");box.textContent=j.data.text}catch(e){box.textContent="تعذر جلب التفسير من المصدر حالياً."}}
+function updateNextPrayer(){const box=$("#nextPrayer");if(!box||!PT)return;const d=new Date(),cur=d.getHours()*60+d.getMinutes();let next=PN.filter(x=>x[0]!=="Sunrise").map(x=>({k:x[0],n:x[1],m:mins(PT[x[0]])})).find(x=>x.m>cur);if(!next)next={k:"Fajr",n:"الفجر",m:mins(PT.Fajr)};const remain=(next.m-cur+1440)%1440;box.innerHTML="<b>الصلاة القادمة: "+next.n+"</b><p class=m>"+locLabel()+" · "+hm(PT[next.k])+" · متبقي تقريباً "+Math.floor(remain/60)+" س و"+remain%60+" د</p>"}
+function startQibla(){const out=$("#qiblaResult"),comp=$("#compass");if(!navigator.geolocation){out.textContent="تحديد الموقع غير مدعوم.";return}out.textContent="جارٍ تحديد الموقع…";navigator.geolocation.getCurrentPosition(pos=>{const lat=pos.coords.latitude,lon=pos.coords.longitude,rad=Math.PI/180,dLon=(-39.8262-lon)*rad,la1=lat*rad,la2=21.4225*rad,y=Math.sin(dLon),x=Math.cos(la1)*Math.tan(la2)-Math.sin(la1)*Math.cos(dLon),bearing=(Math.atan2(y,x)/rad+360)%360;out.textContent="اتجاه القبلة من الشمال: "+bearing.toFixed(1)+"°";const orient=e=>{let heading=typeof e.webkitCompassHeading==="number"?e.webkitCompassHeading:(typeof e.alpha==="number"?(360-e.alpha):null);if(heading===null)return;comp.style.transform="rotate("+((bearing-heading+360)%360)+"deg)";comp.style.transition="transform .15s"};if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function"){DeviceOrientationEvent.requestPermission().then(p=>{if(p==="granted")window.addEventListener("deviceorientation",orient,true);else out.textContent+=" · لم تسمح بإذن البوصلة"}).catch(()=>{})}else window.addEventListener("deviceorientation",orient,true)},()=>{out.textContent="تعذر تحديد الموقع. اسمح بإذن الموقع وحاول مجدداً."},{enableHighAccuracy:true,timeout:12000,maximumAge:60000})}
+function updateDaily(){const p=$("#dailyProgress");if(p)p.textContent=Object.values(S.daily||{}).filter(Boolean).length+" / 6 أعمال مكتملة اليوم"}
+
+function route(){const h=location.hash.slice(1)||'home',[v,p]=h.split('/');S.last=h;save();document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+v));M.innerHTML=(V[v]||V.home)(p);scrollTo(0,0);if(v=='prayer')showPT();initFeatureViews(v)}
 document.addEventListener('click',e=>{const t=S.ts;
 if(e.target.id=='pxg'){S.px={c:$('#pxc').value.trim(),k:$('#pxk').value.trim()};save();showPT().then(schedAdhan);return}
 if(e.target.id=='tb'){t.n++;if(t.v&&navigator.vibrate)navigator.vibrate(t.n%t.t==0?[100,50,100]:25);e.target.textContent=t.n;$('#tp').textContent=t.n>=t.t?'اكتمل الهدف ✓':'الهدف: '+t.t;save();return}
@@ -60,6 +100,8 @@ if(i=='dk'){S.dark=v.checked?1:0;theme()}
 if(i=='rn'){S.rem.on=v.checked?1:0;if(v.checked&&window.Notification)Notification.requestPermission()}
 if(i=='pc'){S.pc=v.value==='x'?'x':+v.value;$('#px').style.display=S.pc==='x'?'block':'none';save();showPT().then(schedAdhan)}
 if(i=='pn'){S.pn=v.checked?1:0;setTimeout(schedAdhan,300);if(v.checked&&window.Notification)Notification.requestPermission()}
+if(v.dataset.prayer){S.prayerEnabled=S.prayerEnabled||{};S.prayerEnabled[v.dataset.prayer]=v.checked?1:0;save();setTimeout(schedAdhan,250)}
+if(i=='accent'){S.accent=v.value;doc.style.setProperty('--au',v.value);save()}
 if(i=='rm')S.rem.m=v.value;if(i=='re')S.rem.e=v.value;save()});
 function notify(b){if(window.Notification&&Notification.permission=='granted')navigator.serviceWorker.ready.then(r=>r.showNotification('مُؤنسي',{body:b,icon:'icon-192.png'}));else toast(b)}
 setInterval(()=>{if(!S.rem.on)return;const d=new Date(),hm=d.toTimeString().slice(0,5);[['m','حان وقت أذكار الصباح'],['e','حان وقت أذكار المساء']].forEach(([x,n])=>{const k=d.toDateString()+hm+x;if(S.rem[x]==hm&&S.rl!=k){S.rl=k;save();notify(n)}})},20000);
@@ -84,7 +126,7 @@ if(!loc())return;
 try{const L=LN();if(L){const p=await L.requestPermissions();if(p.display!='granted'){toast('فعّل إذن الإشعارات للتطبيق');return}}
 const now=Date.now(),list=[];let id=1;
 for(const off of [0,1]){const cal=await getCal(off);if(!cal)continue;const t0=new Date(),y=t0.getFullYear(),m=t0.getMonth()+off;
-cal.forEach((t,di)=>PN.forEach(([k,n])=>{if(k=='Sunrise'||!t[k])return;const[h,mi]=hm(t[k]).split(':').map(Number),at=new Date(y,m,di+1,h,mi,0).getTime();if(at>now)list.push({id:id++,at,name:n,type:'notify'})}))}
+cal.forEach((t,di)=>PN.forEach(([k,n])=>{if(k=='Sunrise'||!t[k]||!(S.prayerEnabled?.[k]??true))return;const[h,mi]=hm(t[k]).split(':').map(Number),at=new Date(y,m,di+1,h,mi,0).getTime();if(at>now)list.push({id:id++,at,name:n,type:'notify'})}))}
 if(!list.length){toast('تعذّر تحميل المواقيت، اتصل بالإنترنت');return}
 await TO(NP('schedule',{items:list}),10000);
 toast('تمت جدولة '+list.length+' إشعاراً لمواقيت الصلاة');
