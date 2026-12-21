@@ -124,23 +124,22 @@ jobs:
               Intent show = new Intent(c, MainActivity.class);
               PendingIntent sp = PendingIntent.getActivity(c, 0, show,
                   PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-              AdhanScheduler.log(c, "alarm set id=" + id + " expected=" + at + " now=" + System.currentTimeMillis());
               am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, sp), pi(c, id, type, name, at));
-              diag(c);
             }
 
             static int scheduleAll(Context c, JSONArray arr) {
               int n = 0;
               long now = System.currentTimeMillis();
+              long horizon = now + 48L * 60L * 60L * 1000L;
               for (int i = 0; i < arr.length(); i++) {
                 JSONObject o = arr.optJSONObject(i);
                 if (o == null) continue;
                 long at = o.optLong("at", 0);
-                if (at <= now) continue;
+                if (at <= now || at > horizon) continue;
                 setOne(c, o.optInt("id"), at, o.optString("type", "adhan"), o.optString("name", ""));
                 n++;
               }
-              log(c, "scheduled " + n + " alarms");
+              log(c, "scheduled " + n + " alarms within 48h");
               diag(c);
               return n;
             }
@@ -393,6 +392,14 @@ jobs:
               } else if ("notify".equals(type)) {
                 AdhanService.postNote(c, name, false);
               } else if ("daily".equals(type)) {
+                try {
+                  android.content.SharedPreferences sp = c.getSharedPreferences("adhan", Context.MODE_PRIVATE);
+                  AdhanScheduler.cancelAll(c);
+                  AdhanScheduler.scheduleAll(c, new org.json.JSONArray(sp.getString("items", "[]")));
+                  AdhanService.updateNextPrayerFromSchedule(c);
+                } catch (Exception e) {
+                  AdhanScheduler.log(c, "daily reschedule error: " + e);
+                }
                 AdhanService.refreshDailyVerse(c);
                 AdhanScheduler.scheduleDailyRefresh(c);
               } else {
@@ -415,6 +422,7 @@ jobs:
             public void onReceive(Context c, Intent i) {
               try {
                 SharedPreferences sp = c.getSharedPreferences("adhan", Context.MODE_PRIVATE);
+                AdhanScheduler.cancelAll(c);
                 AdhanScheduler.scheduleAll(c, new JSONArray(sp.getString("items", "[]")));
                 AdhanService.updateNextPrayerFromSchedule(c);
                 AdhanScheduler.scheduleDailyRefresh(c);
