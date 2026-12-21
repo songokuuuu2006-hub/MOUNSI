@@ -4,7 +4,7 @@
   "private": true,
   "dependencies": {
     "@capacitor/core": "^7.0.0",
-    "@capacitor/cli": "^7.0.0",
+    "@capacitor/cli": "^9.2.0",
     "@capacitor/android": "^7.0.0",
     "@capacitor/local-notifications": "^7.0.0"
   }
