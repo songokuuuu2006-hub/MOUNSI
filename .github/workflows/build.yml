@@ -22,13 +22,10 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Verify audio files
-        run: test -f adhan.mp3 && test -f fajr.mp3
-
       - name: Prepare www bundle
         run: |
           mkdir -p www
-          cp index.html style.css app.js data.js manifest.json sw.js adhan.mp3 fajr.mp3 *.png *.svg www/ 2>/dev/null || true
+          cp index.html style.css app.js data.js manifest.json sw.js *.png *.svg www/ 2>/dev/null || true
 
       - name: Install dependencies
         run: npm install
@@ -237,7 +234,7 @@ jobs:
               try {
                 int s = call.getInt("seconds", 120);
                 AdhanScheduler.setOne(getContext(), 9999,
-                    System.currentTimeMillis() + s * 1000L, "adhan", "اختبار");
+                    System.currentTimeMillis() + s * 1000L, "notify", "اختبار الإشعار");
                 AdhanScheduler.log(getContext(), "test alarm set +" + s + "s");
                 call.resolve();
               } catch (Exception e) {
@@ -312,17 +309,8 @@ jobs:
                   " expected=" + expectedAt + " actual=" + firedAt);
               if ("notify".equals(type)) {
                 AdhanService.postNote(c, name, false);
-                return;
-              }
-              Intent s = new Intent(c, AdhanService.class);
-              s.putExtra("type", type);
-              s.putExtra("name", name);
-              try {
-                ContextCompat.startForegroundService(c, s);
-                AdhanScheduler.log(c, "service requested");
-              } catch (Exception e) {
-                AdhanScheduler.log(c, "FGS blocked: " + e);
-                AdhanService.postNote(c, name, true);
+              } else {
+                AdhanScheduler.log(c, "audio alarm ignored: " + type);
               }
             }
           }
@@ -614,8 +602,7 @@ jobs:
           python3 - <<'PY_END'
           p = 'android/app/src/main/AndroidManifest.xml'
           s = open(p, encoding='utf-8').read()
-          perms = ['SCHEDULE_EXACT_ALARM', 'POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED',
-                   'WAKE_LOCK', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_MEDIA_PLAYBACK']
+          perms = ['SCHEDULE_EXACT_ALARM', 'POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED']
           add = ''
           for x in perms:
               if 'android.permission.' + x + '"' not in s:
@@ -630,7 +617,6 @@ jobs:
               '            <action android:name="android.intent.action.TIMEZONE_CHANGED" />\n'
               '        </intent-filter>\n'
               '    </receiver>\n'
-              '    <service android:name="com.umarux.mounsi.AdhanService" android:exported="false" android:foregroundServiceType="mediaPlayback" />\n'
 
           )
           assert '</application>' in s and '</manifest>' in s
@@ -639,11 +625,6 @@ jobs:
           open(p, 'w', encoding='utf-8').write(s)
           print(s)
           PY_END
-
-      - name: Copy audio to res/raw
-        run: |
-          mkdir -p android/app/src/main/res/raw
-          cp adhan.mp3 fajr.mp3 android/app/src/main/res/raw/
 
       - name: Replace app icons
         run: |
