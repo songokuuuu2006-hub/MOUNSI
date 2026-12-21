@@ -40,3 +40,19 @@ input[type=checkbox]{width:auto}label{display:block;margin:10px 0}
 .mushaf-controls .btn{flex:1;min-width:105px;margin:6px 0;font-size:14px}
 .hadith-opening{text-align:center;color:var(--g);font-family:serif;font-weight:700;font-size:19px;border-block:1px solid var(--au);padding:9px 4px;margin:12px 0;line-height:1.9}
 [data-theme=dark] .hadith-opening{color:var(--au)}
+
+/* Immersive full-screen Mushaf reader */
+body.mushaf-reading{padding:0!important;overflow:hidden;background:#f7f0dc}
+body.mushaf-reading>header,body.mushaf-reading>nav,body.mushaf-reading>#toast{display:none!important}
+body.mushaf-reading>main{position:fixed;inset:0;z-index:30;width:100%;height:100vh;height:100dvh;max-width:none;margin:0;padding:0!important;overflow:hidden;background:#f7f0dc;animation:none}
+body.mushaf-reading>main>h2,body.mushaf-reading #mushafPanel>p,body.mushaf-reading #mushafPanel>label,body.mushaf-reading #mushafPanel>.mushaf-controls,body.mushaf-reading #mushafMeta,body.mushaf-reading #quranStatus,body.mushaf-reading>main>.card:not(#mushafPanel){display:none!important}
+body.mushaf-reading #mushafPanel{position:absolute;inset:0;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:#f7f0dc;display:flex;align-items:center;justify-content:center;overflow:hidden}
+body.mushaf-reading #quranText{position:absolute;inset:0;width:100%;height:100%;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);margin:0;border:0;border-radius:0;background:#f7f0dc;display:flex;align-items:center;justify-content:center;overflow:hidden}
+body.mushaf-reading .mushaf-scan{width:auto;height:auto;max-width:100vw;max-height:100%;object-fit:contain;object-position:center;display:block}
+body.mushaf-reading #quranText>p{display:none!important}
+.mushaf-reader-bar{display:none}
+body.mushaf-reading .mushaf-reader-bar{position:fixed;z-index:40;top:env(safe-area-inset-top,0px);inset-inline:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:#073d32ed;color:#f0d38b;box-shadow:0 2px 10px #0003}
+.mushaf-reader-bar button{border:1px solid #e6c477;border-radius:18px;background:transparent;color:#f0d38b;padding:6px 12px;font:inherit}
+.mushaf-reader-bar span{font-size:13px;white-space:nowrap}
+body.mushaf-reading #quranText{padding-top:54px;padding-bottom:56px}
+body.mushaf-reading .mushaf-scan{max-height:calc(100dvh - 110px);max-height:calc(100vh - 110px);width:auto;max-width:100vw}
