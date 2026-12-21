@@ -140,12 +140,12 @@ const NP=(m,o)=>{const C=window.Capacitor;if(C&&C.nativePromise)return C.nativeP
 const TO=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('انتهت المهلة، التطبيق ما جاوبش')),ms))]);
 const LN=()=>window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()?Capacitor.Plugins.LocalNotifications:null;
 async function schedAdhan(){if(!HAS())return;
-if(!S.pn){try{await NP('cancelAll')}catch(e){}return}
-if(!loc())return;
+if(!S.pn&&!S.fastReminder){try{await NP('cancelAll')}catch(e){}return}
+if(S.pn&&!loc())return;
 try{const L=LN();if(L){const p=await L.requestPermissions();if(p.display!='granted'){toast('فعّل إذن الإشعارات للتطبيق');return}}
 const now=Date.now(),list=[];let id=1;
-for(const off of [0,1]){const cal=await getCal(off);if(!cal)continue;const t0=new Date(),y=t0.getFullYear(),m=t0.getMonth()+off;
-cal.forEach((t,di)=>PN.forEach(([k,n])=>{if(k=='Sunrise'||!t[k]||!(S.prayerEnabled?.[k]??true))return;const[h,mi]=hm(t[k]).split(':').map(Number),at=new Date(y,m,di+1,h,mi,0).getTime();if(at>now)list.push({id:id++,at,name:n,type:'notify'})}))}
+if(S.pn){for(const off of [0,1]){const cal=await getCal(off);if(!cal)continue;const t0=new Date(),y=t0.getFullYear(),m=t0.getMonth()+off;
+cal.forEach((t,di)=>PN.forEach(([k,n])=>{if(k=='Sunrise'||!t[k]||!(S.prayerEnabled?.[k]??true))return;const[h,mi]=hm(t[k]).split(':').map(Number),at=new Date(y,m,di+1,h,mi,0).getTime();if(at>now)list.push({id:id++,at,name:n,type:'notify'})}))}}
 if(S.fastReminder){const d=new Date();for(let off=0;off<14;off++){const day=new Date(d.getFullYear(),d.getMonth(),d.getDate()+off);if(day.getDay()===1||day.getDay()===4){day.setHours(8,0,0,0);if(day.getTime()>now)list.push({id:id++,at:day.getTime(),name:day.getDay()===1?'تذكير بصيام يوم الاثنين':'تذكير بصيام يوم الخميس',type:'notify'})}}}
 if(!list.length){try{await NP('cancelAll')}catch(e){}toast('لا توجد تنبيهات مختارة');return}
 await TO(NP('schedule',{items:list}),10000);
