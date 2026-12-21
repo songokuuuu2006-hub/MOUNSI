@@ -267,7 +267,7 @@ e.innerHTML='<p class=m>جارٍ التحميل…</p>';const t=await today();if
 if(!t){e.innerHTML='<p class=m>تعذّر تحميل المواقيت. اتصل بالإنترنت مرة واحدة ثم أعد المحاولة، وتأكد من اسم المدينة.</p>';return}
 const d=new Date(),n=d.getHours()*60+d.getMinutes(),nx=PN.find(p=>p[0]!='Sunrise'&&mins(t[p[0]])>n);
 e.innerHTML=`<p class=m>${locLabel()} · اليوم</p>`+PN.map(p=>`<div class="row${nx&&nx[0]==p[0]?' nx':''}"><b>${p[1]}</b><span>${hm(t[p[0]])}</span></div>`).join('')+`<p class=m>${nx?'الصلاة القادمة: '+nx[1]:'انتهت صلوات اليوم، القادمة: الفجر'}</p>`;updateNextPrayer()}
-setInterval(()=>{const d=new Date();if(PD!=d.toDateString())refreshPT();if(LN()||!S.pn||!PT)return;const cur=d.toTimeString().slice(0,5);PN.forEach(([k,n])=>{const key=d.toDateString()+k;if(k!='Sunrise'&&(S.prayerEnabled?.[k]??true)&&PT[k]&&hm(PT[k])==cur&&S.pl!=key){S.pl=key;save();notify('حان وقت صلاة '+n)}})},20000);
+setInterval(()=>{const d=new Date();if(PD!=d.toDateString())refreshPT();if(HAS()||LN()||!S.pn||!PT)return;const cur=d.toTimeString().slice(0,5);PN.forEach(([k,n])=>{const key=d.toDateString()+k;if(k!='Sunrise'&&(S.prayerEnabled?.[k]??true)&&PT[k]&&hm(PT[k])==cur&&S.pl!=key){S.pl=key;save();notify('حان وقت صلاة '+n)}})},60000);
 theme();addEventListener('hashchange',route);route();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}));
 
