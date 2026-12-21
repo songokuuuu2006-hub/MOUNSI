@@ -170,6 +170,33 @@ jobs:
               }
             }
 
+            static void scheduleDailyRefresh(Context c) {
+              try {
+                android.app.AlarmManager am = (android.app.AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+                java.util.Calendar cal = java.util.Calendar.getInstance();
+                cal.add(java.util.Calendar.DAY_OF_YEAR, 1);
+                cal.set(java.util.Calendar.HOUR_OF_DAY, 0);
+                cal.set(java.util.Calendar.MINUTE, 0);
+                cal.set(java.util.Calendar.SECOND, 5);
+                cal.set(java.util.Calendar.MILLISECOND, 0);
+                long at = cal.getTimeInMillis();
+                am.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, at, pi(c, 8888, "daily", "", at));
+              } catch (Exception e) {
+                log(c, "daily refresh schedule error: " + e);
+              }
+            }
+
+            static void cancelDailyRefresh(Context c) {
+              try {
+                android.app.AlarmManager am = (android.app.AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+                PendingIntent p = pi(c, 8888, "daily", "", 0L);
+                am.cancel(p);
+                p.cancel();
+              } catch (Exception e) {
+                // ignore
+              }
+            }
+
             static void cancelAll(Context c) {
               try {
                 String s = c.getSharedPreferences("adhan", Context.MODE_PRIVATE).getString("items", "[]");
@@ -289,6 +316,46 @@ jobs:
             }
 
             @PluginMethod
+            public void updatePrayerWidget(PluginCall call) {
+              try {
+                Context c = getContext();
+                Long nextAtValue = call.getLong("nextAt");
+                long nextAt = nextAtValue == null ? 0L : nextAtValue;
+                String name = call.getString("name");
+                String ayah = call.getString("ayah");
+                String reference = call.getString("reference");
+                JSArray source = call.getArray("ayahs");
+                JSONArray saved = new JSONArray();
+                if (source != null) {
+                  for (int i = 0; i < source.length(); i++) saved.put(source.getJSONObject(i));
+                }
+                c.getSharedPreferences("adhan", Context.MODE_PRIVATE).edit()
+                    .putBoolean("widget_enabled", true)
+                    .putLong("widget_next_at", nextAt)
+                    .putString("widget_next_name", name == null ? "" : name)
+                    .putString("widget_ayah", ayah == null ? "" : ayah)
+                    .putString("widget_reference", reference == null ? "" : reference)
+                    .putString("widget_ayahs", saved.toString())
+                    .apply();
+                AdhanService.postPrayerStatus(c, nextAt, name, ayah, reference);
+                AdhanScheduler.scheduleDailyRefresh(c);
+                call.resolve();
+              } catch (Exception e) {
+                call.reject(String.valueOf(e));
+              }
+            }
+
+            @PluginMethod
+            public void clearPrayerWidget(PluginCall call) {
+              try {
+                AdhanService.clearPrayerStatus(getContext());
+                call.resolve();
+              } catch (Exception e) {
+                call.reject(String.valueOf(e));
+              }
+            }
+
+            @PluginMethod
             public void keepAlive(PluginCall call) {
               try {
                 boolean on = call.getBoolean("on", true);
@@ -320,10 +387,16 @@ jobs:
               AdhanScheduler.log(c, "receiver fired: " + type + " delayMs=" +
                   (expectedAt > 0 ? firedAt - expectedAt : -1) +
                   " expected=" + expectedAt + " actual=" + firedAt);
-              if ("notify".equals(type)) {
+              if ("prayer".equals(type)) {
                 AdhanService.postNote(c, name, false);
+                AdhanService.updateNextPrayerFromSchedule(c);
+              } else if ("notify".equals(type)) {
+                AdhanService.postNote(c, name, false);
+              } else if ("daily".equals(type)) {
+                AdhanService.refreshDailyVerse(c);
+                AdhanScheduler.scheduleDailyRefresh(c);
               } else {
-                AdhanScheduler.log(c, "audio alarm ignored: " + type);
+                AdhanScheduler.log(c, "unknown alarm type: " + type);
               }
             }
           }
@@ -343,6 +416,8 @@ jobs:
               try {
                 SharedPreferences sp = c.getSharedPreferences("adhan", Context.MODE_PRIVATE);
                 AdhanScheduler.scheduleAll(c, new JSONArray(sp.getString("items", "[]")));
+                AdhanService.updateNextPrayerFromSchedule(c);
+                AdhanScheduler.scheduleDailyRefresh(c);
                 AdhanScheduler.log(c, "boot/time change: alarms rescheduled");
               } catch (Exception e) {
                 AdhanScheduler.log(c, "boot error: " + e);
@@ -372,13 +447,17 @@ jobs:
           import android.os.IBinder;
           import android.os.PowerManager;
           import androidx.core.app.NotificationCompat;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
 
           public class AdhanService extends Service {
             static final String CH_FG = "adhan_fg";
             static final String CH_NOTE = "prayer_note";
             static final String CH_FB = "adhan_fb";
             static final String CH_KEEP = "adhan_keep";
+            static final String CH_WIDGET = "prayer_status_widget";
             static final int NID = 7001;
+            static final int WIDGET_NID = 7003;
             private MediaPlayer mp;
 
             static int smallIcon(Context c) {
@@ -419,6 +498,89 @@ jobs:
               NotificationChannel k = new NotificationChannel(CH_KEEP, "تشغيل الأذان في الخلفية", NotificationManager.IMPORTANCE_MIN);
               k.setSound(null, null);
               nm.createNotificationChannel(k);
+              NotificationChannel w = new NotificationChannel(CH_WIDGET, "الصلاة القادمة وآية اليوم", NotificationManager.IMPORTANCE_LOW);
+              w.setSound(null, null);
+              w.enableVibration(false);
+              nm.createNotificationChannel(w);
+            }
+
+            static void postPrayerStatus(Context c, long nextAt, String name, String ayah, String reference) {
+              if (nextAt <= System.currentTimeMillis()) return;
+              channels(c);
+              String prayer = name == null ? "الصلاة القادمة" : name;
+              String verse = ayah == null ? "" : ayah;
+              String source = reference == null ? "" : reference;
+              String expanded = "آية اليوم:\\n" + verse + (source.isEmpty() ? "" : "\\n" + source);
+              NotificationCompat.Builder b = new NotificationCompat.Builder(c, CH_WIDGET)
+                  .setSmallIcon(smallIcon(c))
+                  .setLargeIcon(largeIcon(c))
+                  .setColor(0xFFD4AF6A)
+                  .setContentTitle("الصلاة القادمة: " + prayer)
+                  .setContentText("آية اليوم: " + verse)
+                  .setStyle(new NotificationCompat.BigTextStyle().bigText(expanded))
+                  .setWhen(nextAt)
+                  .setShowWhen(true)
+                  .setUsesChronometer(true)
+                  .setChronometerCountDown(true)
+                  .setPriority(NotificationCompat.PRIORITY_LOW)
+                  .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                  .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                  .setOngoing(true)
+                  .setAutoCancel(false)
+                  .setOnlyAlertOnce(true)
+                  .setContentIntent(openApp(c));
+              NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+              nm.notify(WIDGET_NID, b.build());
+            }
+
+            static void updateNextPrayerFromSchedule(Context c) {
+              try {
+                android.content.SharedPreferences sp = c.getSharedPreferences("adhan", Context.MODE_PRIVATE);
+                if (!sp.getBoolean("widget_enabled", false)) return;
+                JSONArray items = new JSONArray(sp.getString("items", "[]"));
+                long now = System.currentTimeMillis(), bestAt = Long.MAX_VALUE;
+                String bestName = "";
+                for (int i = 0; i < items.length(); i++) {
+                  JSONObject o = items.optJSONObject(i);
+                  if (o == null || !"prayer".equals(o.optString("type"))) continue;
+                  long at = o.optLong("at", 0L);
+                  if (at > now && at < bestAt) { bestAt = at; bestName = o.optString("name", ""); }
+                }
+                if (bestAt != Long.MAX_VALUE) {
+                  sp.edit().putLong("widget_next_at", bestAt).putString("widget_next_name", bestName).apply();
+                  postPrayerStatus(c, bestAt, bestName, sp.getString("widget_ayah", ""), sp.getString("widget_reference", ""));
+                }
+              } catch (Exception e) {
+                AdhanScheduler.log(c, "widget next-prayer error: " + e);
+              }
+            }
+
+            static void refreshDailyVerse(Context c) {
+              try {
+                android.content.SharedPreferences sp = c.getSharedPreferences("adhan", Context.MODE_PRIVATE);
+                if (!sp.getBoolean("widget_enabled", false)) return;
+                JSONArray ayahs = new JSONArray(sp.getString("widget_ayahs", "[]"));
+                if (ayahs.length() == 0) return;
+                int index = (int) ((System.currentTimeMillis() / 86400000L) % ayahs.length());
+                JSONObject v = ayahs.optJSONObject(index);
+                if (v == null) return;
+                String ayah = v.optString("text", "");
+                String reference = v.optString("reference", "");
+                sp.edit().putString("widget_ayah", ayah).putString("widget_reference", reference).apply();
+                long at = sp.getLong("widget_next_at", 0L);
+                String name = sp.getString("widget_next_name", "الصلاة القادمة");
+                postPrayerStatus(c, at, name, ayah, reference);
+              } catch (Exception e) {
+                AdhanScheduler.log(c, "widget daily verse error: " + e);
+              }
+            }
+
+            static void clearPrayerStatus(Context c) {
+              android.content.SharedPreferences sp = c.getSharedPreferences("adhan", Context.MODE_PRIVATE);
+              sp.edit().putBoolean("widget_enabled", false).apply();
+              NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+              nm.cancel(WIDGET_NID);
+              AdhanScheduler.cancelDailyRefresh(c);
             }
 
             static void postNote(Context c, String name, boolean withSound) {
@@ -658,6 +820,13 @@ jobs:
           root = pathlib.Path('android/app/src/main/res')
           transparent = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/pWQAAAAASUVORK5CYII=')
           (root / 'drawable/mounsi_splash_clear.png').write_bytes(transparent)
+          # Suppress Capacitor's legacy splash bitmap on Android 8-11 too.
+          for folder in ('drawable', 'drawable-land', 'drawable-port', 'drawable-night', 'drawable-v24'):
+              target = root / folder / 'splash.png'
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_bytes(transparent)
+          for target in root.glob('drawable*/splash*.png'):
+              target.write_bytes(transparent)
           (root / 'drawable/mounsi_splash_bg.xml').write_text('''<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item><shape android:shape="rectangle"><solid android:color="#073D32" /></shape></item></layer-list>''', encoding='utf-8')
           p = root / 'values/styles.xml'
           s = p.read_text(encoding='utf-8')
