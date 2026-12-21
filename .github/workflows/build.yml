@@ -510,7 +510,7 @@ jobs:
               String prayer = name == null ? "الصلاة القادمة" : name;
               String verse = ayah == null ? "" : ayah;
               String source = reference == null ? "" : reference;
-              String expanded = "آية اليوم:\\n" + verse + (source.isEmpty() ? "" : "\\n" + source);
+              String expanded = "آية اليوم:\n" + verse + (source.isEmpty() ? "" : "\n" + source);
               NotificationCompat.Builder b = new NotificationCompat.Builder(c, CH_WIDGET)
                   .setSmallIcon(smallIcon(c))
                   .setLargeIcon(largeIcon(c))
