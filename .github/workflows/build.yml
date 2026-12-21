@@ -661,7 +661,7 @@ jobs:
           (root / 'drawable/mounsi_splash_bg.xml').write_text('''<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item android:drawable="#073D32" /></layer-list>''', encoding='utf-8')
           p = root / 'values/styles.xml'
           s = p.read_text(encoding='utf-8')
-          m = re.search(r'(<style\\s+name="AppTheme\\.NoActionBarLaunch"[^>]*>)(.*?)(</style>)', s, re.S)
+          m = re.search(r'(<style\s+name="AppTheme\.NoActionBarLaunch"[^>]*>)(.*?)(</style>)', s, re.S)
           if not m:
               raise SystemExit('AppTheme.NoActionBarLaunch not found; refusing to build with an unverified splash theme')
           body = m.group(2)
@@ -672,12 +672,12 @@ jobs:
               'android:windowBackground': '@drawable/mounsi_splash_bg'
           }
           for name, value in items.items():
-              pat = rf'<item\\s+name="{re.escape(name)}">.*?</item>'
+              pat = rf'<item\s+name="{re.escape(name)}">.*?</item>'
               item = f'<item name="{name}">{value}</item>'
               if re.search(pat, body, re.S):
                   body = re.sub(pat, item, body, count=1, flags=re.S)
               else:
-                  body += '\\n        ' + item
+                  body += '\n        ' + item
           s = s[:m.start(2)] + body + s[m.end(2):]
           p.write_text(s, encoding='utf-8')
           v31 = root / 'values-v31/styles.xml'
