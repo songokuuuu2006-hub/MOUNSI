@@ -137,6 +137,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("change",e=>{
  if(e.target.dataset.daily!==undefined){S.daily=S.daily||{};S.daily[e.target.dataset.daily]=e.target.checked?1:0;save();updateDaily()}
+ if(e.target.id==="mushafJuz"){const starts=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];loadMushafPage(starts[Math.max(0,Math.min(29,+e.target.value-1))])}
  if(e.target.id==="fastReminder"){S.fastReminder=e.target.checked?1:0;save();if(HAS())schedAdhan();toast(e.target.checked?"تم تفعيل تذكير الاثنين والخميس":"تم إيقاف تذكير الصيام")}
 });
 
