@@ -27,7 +27,7 @@ seerah:()=>'<h2>السيرة النبوية</h2><div id=seerahList></div>',
 story:p=>{const s=D.st[p];return s?`<button class=btn data-a=go data-v=stories>← القصص</button><h2>${s.n}</h2><div class=m>الآيات: ${s.v}</div>${s.ch.map(c=>`<h3>${c[0]}</h3><p class=tx>${c[1]}</p>`).join('')}<div class=card><span class=tag>ما لم يثبت</span><p>${s.nt}</p></div>`:V.stories()},
 fav:()=>{const f=A.filter(isf);return '<h2>المفضلة</h2>'+(f.map(card).join('')||'<p class=m>لم تضف شيئاً بعد. اضغط ♡ على أي عنصر.</p>')},
 search:()=>'<h2>البحث الشامل</h2><input id=q placeholder="ابحث في المحتوى المحفوظ" autocomplete=off><div id=res></div>',
-quran:()=>`<h2>المصحف الشريف</h2><div class=card><p class=m>مصحف المدينة النبوية المصوّر · 604 صفحات · 30 جزءاً.</p><label>رقم الصفحة <input id=mushafPage type=number min=1 max=604 value="${S.mushafPage||1}"></label><label>الجزء <select id=mushafJuz>${Array.from({length:30},(_,i)=>'<option value="'+(i+1)+'">الجزء '+(i+1)+'</option>').join('')}</select></label><div class="mushaf-controls"><button class=btn id=prevPage>❮ الصفحة السابقة</button><button class=btn id=loadPage>فتح الصفحة</button><button class=btn id=nextPage>الصفحة التالية ❯</button></div><div id=mushafMeta class=m></div><div id=quranStatus class=m></div><div id=quranText class=mushafPageFrame></div></div><div class=card><h3>آخر موضع قراءة</h3><div id=lastRead></div><button class=btn id=resumeMushaf>متابعة القراءة</button></div>`,
+quran:()=>`<h2>المصحف الشريف</h2><div class=card><p class=m>مصحف المدينة النبوية المصوّر · 604 صفحات · 30 جزءاً.</p><label>رقم الصفحة <input id=mushafPage type=number min=1 max=604 value="${S.mushafPage||1}"></label><label>الجزء <select id=mushafJuz>${Array.from({length:30},(_,i)=>'<option value="'+(i+1)+'">الجزء '+(i+1)+'</option>').join('')}</select></label><div class="mushaf-controls"><button type=button class=btn id=prevPage>❮ الصفحة السابقة</button><button type=button class=btn id=loadPage>فتح الصفحة</button><button type=button class=btn id=nextPage>الصفحة التالية ❯</button></div><div id=mushafMeta class=m></div><div id=quranStatus class=m></div><div id=quranText class=mushafPageFrame></div></div><div class=card><h3>آخر موضع قراءة</h3><div id=lastRead></div><button class=btn id=resumeMushaf>متابعة القراءة</button></div>`,
 quiz:()=>'<h2>اختبر معلوماتك</h2><div id=quizBox class=card></div><button class=btn id=nextQuiz>سؤال آخر</button><p class=m>أسئلة تعليمية عامة، راجع المصادر عند المسائل التفصيلية.</p>',
 names:()=>'<h2>أسماء الله الحسنى</h2><p class=m>أسماء الله وصفاته توقيفية؛ نعرض الأسماء ومعانيها المختصرة.</p><div id=namesList></div>',
 daily:()=>'<h2>أعمالي اليومية</h2><p class=m>تابع وردك وأهدافك باختيارك، دون أحكام أو ضغط.</p><div id=dailyList></div><div class=card><b>إنجازاتي</b><p id=dailyProgress></p></div>',
@@ -123,12 +123,21 @@ if(i=='pn'){S.pn=v.checked?1:0;setTimeout(schedAdhan,300);if(v.checked&&window.N
 if(v.dataset.prayer){S.prayerEnabled=S.prayerEnabled||{};S.prayerEnabled[v.dataset.prayer]=v.checked?1:0;save();setTimeout(schedAdhan,250)}
 
 if(i=='rm')S.rem.m=v.value;if(i=='re')S.rem.e=v.value;save()});
+let lastMushafAction=0;
+function handleMushafButton(e){
+ const b=e.target.closest?.("#loadPage,#prevPage,#nextPage,#resumeMushaf");
+ if(!b)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ const now=Date.now();if(now-lastMushafAction<450)return;lastMushafAction=now;
+ if(b.id==="loadPage"){const field=$("#mushafPage");loadMushafPage(field?field.value:S.mushafPage||1);return}
+ if(b.id==="prevPage"){loadMushafPage(Math.max(1,(S.mushafPage||1)-1));return}
+ if(b.id==="nextPage"){loadMushafPage(Math.min(604,(S.mushafPage||1)+1));return}
+ if(b.id==="resumeMushaf")loadMushafPage(S.mushafPage||1);
+}
+document.addEventListener("pointerup",handleMushafButton,true);
+document.addEventListener("click",handleMushafButton,true);
 document.addEventListener("click",e=>{
  const id=e.target.id;
- if(id==="loadPage"){loadMushafPage($("#mushafPage").value);return}
- if(id==="prevPage"){loadMushafPage(Math.max(1,(S.mushafPage||1)-1));return}
- if(id==="nextPage"){loadMushafPage(Math.min(604,(S.mushafPage||1)+1));return}
- if(id==="resumeMushaf"){loadMushafPage(S.mushafPage||1);return}
  if(id==="nextQuiz"){if(S.quizRetry){S.quizRetry=0;save();showQuiz()}else if(S.quizStageDone)advanceQuiz();else showQuiz();return}
  if(id==="calcZakat"){const amount=Number($("#zakatAmount").value||0);$("#zakatResult").textContent=$("#zakatEligible").checked&&amount>0?"الزكاة التقديرية: "+(amount*.025).toFixed(2)+" درهم":"تأكد من تحقق النصاب والحول قبل اعتماد الحساب.";return}
  if(e.target.dataset.tafsir){showTafsir(e.target.dataset.tafsir);return}
