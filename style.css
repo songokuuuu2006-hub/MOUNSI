@@ -24,3 +24,11 @@ select,input{width:100%;padding:8px;border-radius:12px;border:1px solid var(--au
 input[type=checkbox]{width:auto}label{display:block;margin:10px 0}
 #toast{position:fixed;bottom:150px;left:50%;transform:translateX(-50%);background:var(--g);color:var(--au);padding:8px 18px;border-radius:20px;opacity:0;transition:.3s;pointer-events:none}#toast.on{opacity:1}
 .row{display:flex;justify-content:space-between;padding:8px 10px;border-radius:12px;font-size:20px}.row.nx{background:var(--g);color:var(--au);font-weight:700}
+
+/* Mushaf page presentation */
+.mushafPageText{background:#fffdf5;color:#27251e;border:1px solid #c8b98f;border-radius:10px;padding:20px 16px;text-align:justify;font-family:serif;font-size:25px;line-height:2.35;direction:rtl}
+.mushaf-ayah{display:inline}
+.mushaf-ayah small{font-size:14px;color:#8a6d35;white-space:nowrap}
+.tasbeeh-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px 8px}
+.tasbeeh-ring{width:210px;height:210px;border-radius:50%;border:10px solid var(--au);outline:5px solid var(--g2);display:grid;place-items:center;background:radial-gradient(circle,var(--c) 58%,#e8dfca 59%,#d7c79e 72%,var(--g2) 73%)}
+.tasbeeh-ring .big{width:142px;height:142px;border-radius:50%;border:0;background:var(--g);color:var(--au);font-size:38px;font-weight:700;box-shadow:0 5px 14px #0003;touch-action:manipulation}
