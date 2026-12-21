@@ -27,20 +27,11 @@ story:p=>{const s=D.st[p];return s?`<button class=btn data-a=go data-v=stories>�
 fav:()=>{const f=A.filter(isf);return '<h2>المفضلة</h2>'+(f.map(card).join('')||'<p class=m>لم تضف شيئاً بعد. اضغط ♡ على أي عنصر.</p>')},
 search:()=>'<h2>البحث الشامل</h2><input id=q placeholder="ابحث في الأدعية والأحاديث والأذكار والقصص" autocomplete=off><div id=res></div>',
 tasbeeh:()=>{const t=S.ts;return `<h2>المسبحة الإلكترونية</h2><select id=tz>${TS.map((z,i)=>`<option value=${i}${i==t.z?' selected':''}>${z}</option>`).join('')}</select><label>العدد المستهدف <input id=tt type=number min=1 value=${t.t}></label><button id=tb class=big>${t.n}</button><div class=m id=tp style=text-align:center>الهدف: ${t.t}</div><button class=btn id=tr>إعادة التصفير</button><label><input id=tv type=checkbox ${t.v?'checked':''}> اهتزاز عند الضغط (إن دعمه الجهاز)</label>`},
-prayer:()=>`<h2>مواقيت الصلاة</h2><select id=pc><option value="" disabled${S.pc==null?' selected':''}>اختر مدينتك</option>${opts()}<option value=x${S.pc==='x'?' selected':''}>مدينة أخرى…</option></select><div id=px style="display:${S.pc==='x'?'block':'none'}"><input id=pxc placeholder="City, e.g. London" value="${S.px.c}"><input id=pxk placeholder="Country, e.g. United Kingdom" value="${S.px.k}"><button class=btn id=pxg>عرض المواقيت</button></div><div id=pt class=card></div><label><input id=pn type=checkbox ${S.pn?'checked':''}> إشعار عند دخول وقت الصلاة</label><h3>اختيار الصلوات التي يُشغّل فيها الأذان</h3>${[['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']].map(([k,n])=>`<label><input type=checkbox id="af-${k}" ${S.af[k]?'checked':''}> أذان ${n}</label>`).join('')}<button class=btn id=ap>🔊 تجربة الأذان</button><button class=btn id=apf>🔊 تجربة أذان الفجر</button><button class=btn id=as>⏹ إيقاف الصوت</button><button class=btn id=tst>🧪 اختبار الأذان بعد دقيقتين</button><button class=btn id=dg>🔎 تشخيص الأذان</button><div id=dbg class=m style="white-space:pre-wrap"></div><p class=m>يُسمع الأذان والتطبيق مفتوح أو في الخلفية، وقد يمنعه نظام الهاتف إن كان التطبيق مغلقاً تماماً. بعد التفعيل اضغط «تجربة الأذان» مرة واحدة ليسمح المتصفح بالتشغيل.</p><p class=m>المواقيت من خدمة AlAdhan حسب الطريقة المعتمدة في بلد المدينة. تُحفظ للشهر الحالي ويمكن عرضها دون إنترنت. الإشعار يصل والتطبيق مفتوح أو في الخلفية. تأكد من مواقيت المسجد المحلي.</p>`,
+prayer:()=>`<h2>مواقيت الصلاة</h2><select id=pc><option value="" disabled${S.pc==null?' selected':''}>اختر مدينتك</option>${opts()}<option value=x${S.pc==='x'?' selected':''}>مدينة أخرى…</option></select><div id=px style="display:${S.pc==='x'?'block':'none'}"><input id=pxc placeholder="City, e.g. London" value="${S.px.c}"><input id=pxk placeholder="Country, e.g. United Kingdom" value="${S.px.k}"><button class=btn id=pxg>عرض المواقيت</button></div><div id=pt class=card></div><label><input id=pn type=checkbox ${S.pn?'checked':''}> إشعارات عند دخول أوقات الصلوات الخمس</label><p class=m>ستظهر إشعارات باسم الصلاة مع أيقونة مُؤنسي، ويمكن فتح التطبيق بالضغط عليها. يمكنك إيقاف الإشعارات من هنا في أي وقت.</p><p class=m>المواقيت من خدمة AlAdhan حسب الطريقة المعتمدة في بلد المدينة. تُحفظ للشهر الحالي ويمكن عرضها دون إنترنت. تأكد من مواقيت المسجد المحلي.</p>`,
 settings:()=>`<h2>الإعدادات</h2><label>حجم الخط <input id=fs type=range min=16 max=34 value=${S.fs}></label><label><input id=dk type=checkbox ${S.dark?'checked':''}> الوضع الليلي</label><h3>التذكيرات اليومية</h3><label><input id=rn type=checkbox ${S.rem.on?'checked':''}> تفعيل التذكير</label><label>أذكار الصباح <input id=rm type=time value=${S.rem.m}></label><label>أذكار المساء <input id=re type=time value=${S.rem.e}></label><p class=m>يصل التذكير والتطبيق مفتوح أو في الخلفية. التنبيه والتطبيق مغلق تماماً يحتاج خادم إشعارات.</p><p class=m>مُؤنسي · تطوير UMARUX</p>`
 };
 function route(){const h=location.hash.slice(1)||'home',[v,p]=h.split('/');S.last=h;save();document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+v));M.innerHTML=(V[v]||V.home)(p);scrollTo(0,0);if(v=='prayer')showPT()}
-const AUS={};const adhan=(f='adhan')=>AUS[f]||(AUS[f]=new Audio(f+'.mp3'));
 document.addEventListener('click',e=>{const t=S.ts;
-if(e.target.id=='ap'||e.target.id=='apf'){const a=adhan(e.target.id=='apf'?'fajr':'adhan');a.currentTime=0;a.play().then(()=>toast('جارٍ التشغيل')).catch(()=>toast('تعذّر تشغيل الأذان، تأكد من وجود ملف الصوت'));return}
-if(e.target.id=='as'){Object.values(AUS).forEach(a=>a.pause());if(HAS())NP('stop').catch(()=>{});return}
-if(e.target.id=='tst'||e.target.id=='dg'){(async()=>{const d=$('#dbg'),w=m=>{d.textContent=m};
-if(!HAS()){w('خطأ: هذا الاختبار يعمل داخل التطبيق (APK) فقط');return}
-try{const t=e.target.id=='tst';if(t){w('كنجدول...');await TO(NP('test',{seconds:120}),8000)}
-const st=await TO(NP('getLog'),8000);
-w((t?'✓ تمت جدولة الاختبار بعد دقيقتين. سدّ الشاشة وانتظر.\n':'')+'الإشعارات: '+(st.notif?'✓':'✗')+' | المنبه الدقيق: '+(st.exact?'✓':'✗')+'\nأقرب منبه في الهاتف: '+(st.next?new Date(st.next).toLocaleString('fr-FR'):'لا يوجد')+'\n--- السجل ---\n'+(st.log||'(فارغ)'))}
-catch(err){w('خطأ: '+(err&&err.message||JSON.stringify(err)))}})();return}
 if(e.target.id=='pxg'){S.px={c:$('#pxc').value.trim(),k:$('#pxk').value.trim()};save();showPT().then(schedAdhan);return}
 if(e.target.id=='tb'){t.n++;if(t.v&&navigator.vibrate)navigator.vibrate(t.n%t.t==0?[100,50,100]:25);e.target.textContent=t.n;$('#tp').textContent=t.n>=t.t?'اكتمل الهدف ✓':'الهدف: '+t.t;save();return}
 if(e.target.id=='tr'){t.n=0;$('#tb').textContent=0;$('#tp').textContent='الهدف: '+t.t;save();return}
@@ -61,7 +52,6 @@ if(i=='tv')t.v=v.checked?1:0;
 if(i=='dk'){S.dark=v.checked?1:0;theme()}
 if(i=='rn'){S.rem.on=v.checked?1:0;if(v.checked&&window.Notification)Notification.requestPermission()}
 if(i=='pc'){S.pc=v.value==='x'?'x':+v.value;$('#px').style.display=S.pc==='x'?'block':'none';save();showPT().then(schedAdhan)}
-if(i.startsWith('af-')){const k=i.slice(3);if(Object.prototype.hasOwnProperty.call(S.af,k)){S.af[k]=v.checked?1:0;setTimeout(schedAdhan,300);if(v.checked){const a=adhan(k=='Fajr'?'fajr':'adhan');a.muted=true;a.play().then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false})}}}
 if(i=='pn'){S.pn=v.checked?1:0;setTimeout(schedAdhan,300);if(v.checked&&window.Notification)Notification.requestPermission()}
 if(i=='rm')S.rem.m=v.value;if(i=='re')S.rem.e=v.value;save()});
 function notify(b){if(window.Notification&&Notification.permission=='granted')navigator.serviceWorker.ready.then(r=>r.showNotification('مُؤنسي',{body:b,icon:'icon-192.png'}));else toast(b)}
@@ -82,14 +72,16 @@ const NP=(m,o)=>{const C=window.Capacitor;if(C&&C.nativePromise)return C.nativeP
 const TO=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('انتهت المهلة، التطبيق ما جاوبش')),ms))]);
 const LN=()=>window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()?Capacitor.Plugins.LocalNotifications:null;
 async function schedAdhan(){if(!HAS())return;
-const anyAudio=['Fajr','Dhuhr','Asr','Maghrib','Isha'].some(k=>S.af&&S.af[k]);if(!(anyAudio||S.pn)){try{await NP('cancelAll');await NP('keepAlive',{on:false})}catch(e){}return}
+if(!S.pn){try{await NP('cancelAll')}catch(e){}return}
 if(!loc())return;
 try{const L=LN();if(L){const p=await L.requestPermissions();if(p.display!='granted'){toast('فعّل إذن الإشعارات للتطبيق');return}}
 const now=Date.now(),list=[];let id=1;
 for(const off of [0,1]){const cal=await getCal(off);if(!cal)continue;const t0=new Date(),y=t0.getFullYear(),m=t0.getMonth()+off;
-cal.forEach((t,di)=>PN.forEach(([k,n])=>{if(k=='Sunrise'||!t[k])return;const[h,mi]=hm(t[k]).split(':').map(Number),at=new Date(y,m,di+1,h,mi,0).getTime();if(at<=now)return;if(S.af&&S.af[k])list.push({id:id++,at,name:n,type:k=='Fajr'?'fajr':'adhan'});if(S.pn)list.push({id:id++,at,name:n,type:'notify'})}))}
+cal.forEach((t,di)=>PN.forEach(([k,n])=>{if(k=='Sunrise'||!t[k])return;const[h,mi]=hm(t[k]).split(':').map(Number),at=new Date(y,m,di+1,h,mi,0).getTime();if(at>now)list.push({id:id++,at,name:n,type:'notify'})}))}
 if(!list.length){toast('تعذّر تحميل المواقيت، اتصل بالإنترنت');return}
-await TO(NP('schedule',{items:list}),10000);try{await NP('keepAlive',{on:true})}catch(e){}toast('تمت جدولة '+list.length+' تنبيه/أذان')}catch(e){toast('تعذّرت جدولة الأذان: '+(e&&e.message||e))}}
+await TO(NP('schedule',{items:list}),10000);
+toast('تمت جدولة '+list.length+' إشعاراً لمواقيت الصلاة');
+}catch(e){toast('تعذّرت جدولة إشعارات الصلاة: '+(e&&e.message||e))}}
 let PT=null,PD='';
 async function refreshPT(){PT=await today();PD=new Date().toDateString()}
 async function showPT(){const e=$('#pt');if(!e)return;if(!loc()){e.innerHTML='<p class=m>اختر مدينتك لعرض المواقيت.</p>';return}
@@ -97,7 +89,7 @@ e.innerHTML='<p class=m>جارٍ التحميل…</p>';const t=await today();if
 if(!t){e.innerHTML='<p class=m>تعذّر تحميل المواقيت. اتصل بالإنترنت مرة واحدة ثم أعد المحاولة، وتأكد من اسم المدينة.</p>';return}
 const d=new Date(),n=d.getHours()*60+d.getMinutes(),nx=PN.find(p=>p[0]!='Sunrise'&&mins(t[p[0]])>n);
 e.innerHTML=`<p class=m>${locLabel()} · اليوم</p>`+PN.map(p=>`<div class="row${nx&&nx[0]==p[0]?' nx':''}"><b>${p[1]}</b><span>${hm(t[p[0]])}</span></div>`).join('')+`<p class=m>${nx?'الصلاة القادمة: '+nx[1]:'انتهت صلوات اليوم، القادمة: الفجر'}</p>`}
-setInterval(()=>{const d=new Date();if(PD!=d.toDateString())refreshPT();if(LN()||!S.pn||!PT)return;const cur=d.toTimeString().slice(0,5);PN.forEach(([k,n])=>{const key=d.toDateString()+k;if(k!='Sunrise'&&PT[k]&&hm(PT[k])==cur&&S.pl!=key){S.pl=key;save();notify('حان وقت صلاة '+n);if(S.af&&S.af[k]){const a=adhan(k=='Fajr'?'fajr':'adhan');a.currentTime=0;a.play().catch(()=>{})}}})},20000);
+setInterval(()=>{const d=new Date();if(PD!=d.toDateString())refreshPT();if(LN()||!S.pn||!PT)return;const cur=d.toTimeString().slice(0,5);PN.forEach(([k,n])=>{const key=d.toDateString()+k;if(k!='Sunrise'&&PT[k]&&hm(PT[k])==cur&&S.pl!=key){S.pl=key;save();notify('حان وقت صلاة '+n)}})},20000);
 theme();addEventListener('hashchange',route);route();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{scope:'/'}));
 
