@@ -1,4 +1,4 @@
-const CACHE='mounsi-v13';
+const CACHE='mounsi-v14';
 const FILES=['./','index.html','style.css','app.js','data.js','manifest.json','icon-192.png','icon-512.png','logo-horizontal.svg','logo-icon.svg'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));
