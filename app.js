@@ -70,7 +70,46 @@ function answerQuiz(choice){const q=currentStagePool()[S.quizQuestion||0],ok=cho
 function advanceQuiz(){if(!S.quizStageDone)return;if((S.quizStage||1)===10){S.quizLegend=1;toast("مبروك! أنت الأسطورة 🏆");$("#quizBox").innerHTML="<h2>الأسطورة 🏆</h2><p>أتممت المراحل العشر بنجاح!</p><p>عدد مرات الفوز: "+(S.quizWins||0)+"</p>";$("#nextQuiz").disabled=true;save();return}S.quizStage=(S.quizStage||1)+1;S.quizQuestion=0;S.quizStageDone=0;save();showQuiz()}
 function initDaily(){if(S.dailyDate!==new Date().toDateString()){S.dailyDate=new Date().toDateString();S.daily={};save()}const tasks=["أذكار الصباح","أذكار المساء","ورد القرآن","الصلاة في وقتها","دعاء اليوم","عمل خير"];$("#dailyList").innerHTML=tasks.map((x,i)=>"<label><input type=checkbox data-daily='"+i+"' "+(S.daily?.[i]?"checked":"")+"> "+x+"</label>").join("");updateDaily()}
 async function initMushaf(){const page=S.mushafPage||1,last=$("#lastRead");if(last)last.textContent="الصفحة "+page+" · الجزء "+(S.mushafJuz||1);$("#mushafJuz").value=S.mushafJuz||1;loadMushafPage(page)}
-async function loadMushafPage(page){page=Math.max(1,Math.min(604,Number(page)||1));const box=$("#quranText"),status=$("#quranStatus"),meta=$("#mushafMeta");if(!box)return;box.innerHTML="<p class=m>جارٍ فتح صفحة المصحف…</p>";const starts=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];let juz=1;for(let i=0;i<starts.length;i++)if(page>=starts[i])juz=i+1;S.mushafPage=page;S.mushafJuz=juz;save();$("#mushafPage").value=page;$("#mushafJuz").value=juz;meta.textContent="الصفحة "+page+" من 604 · الجزء "+juz;const src="https://alfurqan.online/api/v1/quran-text/page/"+page;box.innerHTML="<img class=mushaf-scan src='"+src+"' alt='صفحة المصحف رقم "+page+"' loading='eager' referrerpolicy='no-referrer'><p class=m>صور صفحات مصحف المدينة النبوية · رواية حفص.</p>";const img=box.querySelector("img");img.onerror=()=>{box.innerHTML="<p class=m>تعذر تحميل صورة الصفحة. تحقق من اتصال الإنترنت وحاول مجدداً.</p>"};status.textContent="تم حفظ موضع القراءة على الصفحة "+page+".";const last=$("#lastRead");if(last)last.textContent="الصفحة "+page+" · الجزء "+juz;const label=$("#readerPageLabel");if(label)label.textContent="الصفحة "+page+" / 604";}
+async function loadMushafPage(page){
+ page=Math.max(1,Math.min(604,Number(page)||1));
+ const box=$("#quranText"),status=$("#quranStatus"),meta=$("#mushafMeta");
+ if(!box)return;
+ const starts=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+ let juz=1;for(let i=0;i<starts.length;i++)if(page>=starts[i])juz=i+1;
+ S.mushafPage=page;S.mushafJuz=juz;save();
+ const pageField=$("#mushafPage"),juzField=$("#mushafJuz");
+ if(pageField)pageField.value=page;if(juzField)juzField.value=juz;
+ if(meta)meta.textContent="الصفحة "+page+" من 604 · الجزء "+juz;
+ const last=$("#lastRead");if(last)last.textContent="الصفحة "+page+" · الجزء "+juz;
+ const label=$("#readerPageLabel");if(label)label.textContent="الصفحة "+page+" / 604";
+ box.innerHTML="<p class=m>جارٍ تحميل صورة الصفحة "+page+"…</p>";
+ if(status)status.textContent="جارٍ الاتصال بمصدر المصحف…";
+ const sources=[
+  "https://alfurqan.online/api/v1/quran-text/page/"+page,
+  "https://api.islamic.app/v1/mushaf/page/"+page+".svg?font=uthmani&theme=light&width=1200"
+ ];
+ const img=document.createElement("img");
+ img.className="mushaf-scan";img.alt="صفحة المصحف رقم "+page;img.decoding="async";
+ let sourceIndex=0,settled=false;
+ const showFailure=()=>{
+  if(settled)return;settled=true;
+  box.innerHTML="<div class=m style='text-align:center;padding:24px'><p>تعذر تحميل صفحة المصحف من المصدرين.</p><p>تحقق من اتصال الإنترنت ثم أعد المحاولة.</p><button type=button class=btn id=mushafRetry>إعادة المحاولة</button></div>";
+  if(status)status.textContent="لم يتم تأكيد تحميل الصفحة.";
+ };
+ img.onload=()=>{
+  if(settled)return;
+  if(!img.naturalWidth||!img.naturalHeight){img.onerror();return}
+  settled=true;box.replaceChildren(img);
+  if(status)status.textContent="تم تحميل الصفحة "+page+" بنجاح.";
+ };
+ img.onerror=()=>{
+  if(settled)return;
+  sourceIndex++;
+  if(sourceIndex<sources.length){img.src=sources[sourceIndex];return}
+  showFailure();
+ };
+ img.src=sources[sourceIndex];
+}
 let mushafTouchStart=null;
 document.addEventListener("touchstart",e=>{if(e.target.closest("#quranText")&&e.touches.length===1)mushafTouchStart={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
 document.addEventListener("touchend",e=>{if(!mushafTouchStart||!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-mushafTouchStart.x,dy=e.changedTouches[0].clientY-mushafTouchStart.y;mushafTouchStart=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.25){if(dx>0)loadMushafPage(Math.min(604,(S.mushafPage||1)+1));else loadMushafPage(Math.max(1,(S.mushafPage||1)-1))}},{passive:true});
@@ -194,3 +233,5 @@ theme();addEventListener('hashchange',route);route();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{scope:'/'}));
 
 refreshPT().then(()=>{updateNextPrayer();schedAdhan()});
+
+document.addEventListener("click",e=>{if(e.target&&e.target.id==="mushafRetry"){e.preventDefault();loadMushafPage(S.mushafPage||1)}});
