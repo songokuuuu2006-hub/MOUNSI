@@ -33,8 +33,9 @@ input[type=checkbox]{width:auto}label{display:block;margin:10px 0}
 .tasbeeh-ring{width:210px;height:210px;border-radius:50%;border:10px solid var(--au);outline:5px solid var(--g2);display:grid;place-items:center;background:radial-gradient(circle,var(--c) 58%,#e8dfca 59%,#d7c79e 72%,var(--g2) 73%)}
 .tasbeeh-ring .big{width:142px;height:142px;border-radius:50%;border:0;background:var(--g);color:var(--au);font-size:38px;font-weight:700;box-shadow:0 5px 14px #0003;touch-action:manipulation}
 
-.mushafPageFrame{background:#f7f0dc;border:1px solid #c8b98f;border-radius:8px;padding:6px;display:flex;justify-content:center;overflow:hidden}
-.mushaf-scan{display:block;width:100%;height:auto;max-width:100%;object-fit:contain}
+.mushafPageFrame{background:#f7f0dc;border:1px solid #c8b98f;border-radius:8px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden;width:100%;box-sizing:border-box}
+.mushaf-scan{display:block;width:100%;height:auto;max-width:100%;object-fit:contain;flex:0 0 auto}
+.mushafPageFrame p{display:block;width:100%;margin:0;text-align:center;box-sizing:border-box}
 .mushaf-controls{display:flex;flex-direction:row;direction:rtl;gap:6px;justify-content:space-between;flex-wrap:wrap}
 .mushaf-controls .btn{flex:1;min-width:105px;margin:6px 0;font-size:14px}
 .hadith-opening{text-align:center;color:var(--g);font-family:serif;font-weight:700;font-size:19px;border-block:1px solid var(--au);padding:9px 4px;margin:12px 0;line-height:1.9}
