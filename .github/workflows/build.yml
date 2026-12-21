@@ -27,6 +27,9 @@ jobs:
           mkdir -p www
           cp index.html style.css app.js data.js manifest.json sw.js *.png *.svg www/ 2>/dev/null || true
 
+      - name: Check JavaScript syntax
+        run: node --check www/app.js
+
       - name: Install dependencies
         run: npm install
 
