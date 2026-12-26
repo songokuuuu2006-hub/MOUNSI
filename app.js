@@ -72,6 +72,31 @@ async function ensureWarshData(force){
  if(status)status.textContent="تم تجهيز مصحف ورش كاملاً وحفظه على هذا الجهاز.";
  return rows;
 }
+async function goToSurah(value){
+ const input=$("#mushafSurahSearch"),status=$("#mushafSurahStatus");
+ const query=nz(String(value||"").trim().replace(/^سورة\\s*/,""));
+ if(!query){if(status)status.textContent="اكتب اسم السورة أولاً.";return}
+ try{
+  let surahs=JSON.parse(localStorage.getItem("mounsi_surah_list")||"null");
+  if(!Array.isArray(surahs)){
+   const response=await fetch("./quran/surahs.json",{cache:"force-cache"});
+   const json=await response.json();
+   if(json.code!==200||!Array.isArray(json.data))throw Error("SURAH_LIST_UNAVAILABLE");
+   surahs=json.data;localStorage.setItem("mounsi_surah_list",JSON.stringify(surahs));
+  }
+  const surah=surahs.find(x=>nz(x.name)===query||String(x.number)===query);
+  if(!surah){if(status)status.textContent="لم أجد هذه السورة. اختر اسماً من القائمة.";return}
+  if(status)status.textContent="جارٍ فتح سورة "+surah.name+"…";
+  const all=await ensureWarshData(false);
+  const first=all.find(x=>Number(x.surah)===Number(surah.number)&&Number(x.ayah)===1);
+  if(!first||!Number(first.page))throw Error("SURAH_FIRST_PAGE_NOT_FOUND");
+  if(input)input.value=surah.name;
+  await loadMushafPage(Number(first.page));
+  if(status)status.textContent="تم فتح سورة "+surah.name+" · الصفحة "+first.page+".";
+ }catch(error){
+  if(status)status.textContent="تعذر فتح السورة. تحقق من توفر بيانات المصحف وحاول مجدداً.";
+ }
+}
 async function initMushaf(){
  const page=S.mushafPage||1,last=$("#lastRead");if(last)last.textContent="الصفحة "+page+" · الجزء "+(S.mushafJuz||1);
  $("#mushafJuz").value=S.mushafJuz||1;
@@ -80,6 +105,10 @@ async function initMushaf(){
  catch(e){if(status)status.textContent="يمكن تحميل المصحف عند توفر الإنترنت."}
  try{let surahs=JSON.parse(localStorage.getItem("mounsi_surah_list")||"null");if(!surahs){const r=await fetch("./quran/surahs.json",{cache:"force-cache"});const j=await r.json();if(j.code===200){surahs=j.data;localStorage.setItem("mounsi_surah_list",JSON.stringify(surahs))}}if(surahs&&list)list.innerHTML=surahs.map(x=>'<option value="'+esc(x.name)+'"></option>').join("");}
  catch(e){}
+ if(input){
+  input.addEventListener("change",()=>goToSurah(input.value));
+  input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();goToSurah(input.value)}});
+ }
  loadMushafPage(page);
 }
 async function loadMushafPage(page){
