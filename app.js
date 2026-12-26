@@ -220,7 +220,7 @@ function handleMushafButton(e){
  if(b.id==="resumeMushaf"){enterMushafReader();loadMushafPage(S.mushafPage||1);}
 }
 function enterMushafReader(){document.body.classList.add("mushaf-reading");const label=$("#readerPageLabel");if(label)label.textContent="الصفحة "+(S.mushafPage||1)+" / 604";}
-function exitMushafReader(){document.body.classList.remove("mushaf-reading");}
+
 function handleMounsiAndroidBack(){
  if(document.body.classList.contains("mushaf-reading")){exitMushafReader();return}
  const current=location.hash.slice(1)||"home";
