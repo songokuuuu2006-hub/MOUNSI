@@ -290,3 +290,49 @@ setInterval(pollPendingAdhan,2200);
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='stopAdhanNow'){NP('stop').catch(()=>{});NP('clearPendingAdhan').catch(()=>{});hideAdhanScene();return}if(e.target&&e.target.id==='closeAdhanScreen'){hideAdhanScene();return}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pollPendingAdhan();schedAdhan()}});
 window.addEventListener('focus',()=>{pollPendingAdhan();schedAdhan()});
+
+
+// Remote version policy (available from V1.0.6 onward).
+(async function mounsiRemoteVersionCheck(){
+  const APP_VERSION = "1.0.6";
+  const POLICY_URL = "https://raw.githubusercontent.com/songokuuuu2006-hub/MOUNSI/main/version.json";
+  const compareVersion = (a,b) => {
+    const x=String(a||"0").split(".").map(Number), y=String(b||"0").split(".").map(Number);
+    for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}
+    return 0;
+  };
+  try {
+    const response=await fetch(POLICY_URL+"?t="+Date.now(),{cache:"no-store"});
+    if(!response.ok) return;
+    const policy=await response.json();
+    const minimum=policy.minimumSupportedVersion||APP_VERSION;
+    if(compareVersion(APP_VERSION,minimum)>=0) return;
+    const deadline=policy.enforcementDate?new Date(policy.enforcementDate):null;
+    const now=new Date();
+    const remaining=deadline?Math.max(0,Math.ceil((deadline-now)/86400000)):3;
+    const message=policy.warningMessage||"سيتوقف هذا الإصدار بعد "+remaining+" أيام. المرجو تحديث التطبيق.";
+    const overlay=document.createElement("div");
+    overlay.id="mounsiUpdateNotice";
+    overlay.setAttribute("role","alertdialog");
+    overlay.setAttribute("aria-modal","true");
+    overlay.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.78);display:grid;place-items:center;padding:22px;font-family:Cairo,Arial,sans-serif";
+    const card=document.createElement("div");
+    card.style.cssText="width:min(100%,420px);background:#fff;color:#17352d;border-radius:22px;padding:25px;text-align:center;box-shadow:0 18px 60px #0008";
+    const title=document.createElement("h2");title.textContent="تحديث مُؤنسي مطلوب";
+    const body=document.createElement("p");body.textContent=message;
+    body.style.cssText="line-height:1.9;font-size:17px";
+    const update=document.createElement("a");update.href=policy.updateUrl||"https://github.com/songokuuuu2006-hub/MOUNSI/releases/latest";update.target="_blank";update.rel="noopener";update.textContent="تحميل آخر إصدار";
+    update.style.cssText="display:block;background:#08745b;color:white;text-decoration:none;padding:13px;border-radius:12px;font-weight:bold;margin-top:18px";
+    const later=document.createElement("button");later.type="button";later.textContent="سأحدّث لاحقاً";
+    later.style.cssText="margin-top:12px;padding:10px 18px;border:0;background:#edf3f0;color:#17352d;border-radius:10px";
+    later.addEventListener("click",()=>overlay.remove());
+    card.append(title,body,update,later);overlay.appendChild(card);document.body.appendChild(overlay);
+    if(deadline&&now>=deadline&&policy.blockAfterDeadline===true){
+      later.textContent="إغلاق";
+      later.disabled=true;
+      later.style.opacity=".45";
+    }
+  } catch(error) {
+    // Offline or policy endpoint unavailable: keep the app usable.
+  }
+})();
