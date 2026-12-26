@@ -27,6 +27,14 @@ jobs:
           mkdir -p www
           cp index.html style.css app.js data.js manifest.json sw.js *.png *.svg www/ 2>/dev/null || true
 
+      - name: Bundle official Warsh Quran font
+        run: |
+          mkdir -p www/fonts
+          curl --fail --location --retry 3 --retry-delay 2 https://api.quranpedia.net/fonts/uthmanic-warsh.woff2 -o www/fonts/uthmanic-warsh.woff2
+          test -s www/fonts/uthmanic-warsh.woff2
+          test $(wc -c < www/fonts/uthmanic-warsh.woff2) -gt 10000
+          echo "Official Warsh font bundled: $(wc -c < www/fonts/uthmanic-warsh.woff2) bytes"
+
       - name: Check JavaScript syntax
         run: node --check www/app.js
 

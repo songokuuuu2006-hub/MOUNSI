@@ -93,12 +93,15 @@ async function loadMushafPage(page){
  if(meta)meta.textContent="الصفحة "+page+" من 604 · رواية ورش عن نافع";
  box.innerHTML="<p class=m>جارٍ تجهيز صفحة ورش…</p>";if(status)status.textContent="جارٍ تحميل الصفحة وحفظ بيانات المصحف…";
  try{
+  if(!document.fonts||!document.fonts.load)throw Error("WARSH_FONT_API_UNAVAILABLE");
+  await document.fonts.load("25px MounsiWarsh");
+  if(!document.fonts.check("25px MounsiWarsh"))throw Error("WARSH_FONT_NOT_LOADED");
   const all=await ensureWarshData(false),ayahs=all.filter(x=>Number(x.page)===page);
   if(!ayahs.length)throw Error("EMPTY_PAGE");
   const surahNo=Number(ayahs[0].surah),surahs=JSON.parse(localStorage.getItem("mounsi_surah_list")||"[]"),surah=surahs.find(x=>Number(x.number)===surahNo);
   const pageHtml=ayahs.map(x=>'<span class="warsh-ayah">'+esc(x.text||"")+' <span class="warsh-ayah-number">۞ '+esc(x.ayah)+'</span></span>').join(" ");
   box.innerHTML='<article class="warsh-mushaf-page"><div class="warsh-page-top">مُؤنسي · مصحف ورش عن نافع</div><div class="warsh-surah-title">'+(surah?esc(surah.name):"القرآن الكريم")+'</div><div class="warsh-page-text">'+pageHtml+'</div><div class="warsh-page-bottom">— '+page+' —</div></article>';
-  if(status)status.textContent="صفحة ورش محفوظة ضمن المصحف الكامل. "+(navigator.onLine?"":"أنت الآن تقرأ دون اتصال.");
+  if(status)status.textContent="تم تحميل خط ورش الأصلي وعرض النص القرآني بشكل صحيح. "+(navigator.onLine?"":"أنت الآن تقرأ دون اتصال.");
   const starts=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
   let juz=Number(ayahs[0].juz)||1;S.mushafJuz=juz;save();const j=$("#mushafJuz");if(j)j.value=juz;
  }catch(e){box.innerHTML='<div class=m style="text-align:center;padding:24px"><p>تعذر تحميل صفحة ورش. تحقق من الإنترنت ثم أعد المحاولة.</p><button type=button class=btn id=mushafRetry>إعادة المحاولة</button></div>';if(status)status.textContent="لم يتم تحميل الصفحة. لا توجد بيانات محفوظة بعد."}
