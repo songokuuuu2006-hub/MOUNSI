@@ -1,5 +1,5 @@
-const CACHE='mounsi-v22';
-const FILES=['./','index.html','style.css','app.js','data.js','manifest.json','icon-192.png','icon-512.png','logo-horizontal.svg','logo-icon.svg'];
+const CACHE='mounsi-v23';
+const FILES=['./','index.html','style.css','app.js','data.js','manifest.json','icon-192.png','icon-512.png','logo-horizontal.svg','logo-icon.svg','fonts/uthmanic-warsh.woff2','quran/warsh-ayahs.json','quran/surahs.json'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));
   self.skipWaiting();
