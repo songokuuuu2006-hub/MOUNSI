@@ -96,8 +96,21 @@ async function loadMushafPage(page){
   const all=await ensureWarshData(false),ayahs=all.filter(x=>Number(x.page)===page);
   if(!ayahs.length)throw Error("EMPTY_PAGE");
   const surahNo=Number(ayahs[0].surah),surahs=JSON.parse(localStorage.getItem("mounsi_surah_list")||"[]"),surah=surahs.find(x=>Number(x.number)===surahNo);
-  const pageHtml=ayahs.map(x=>'<span class="warsh-ayah">'+esc(x.text||"")+' <span class="warsh-ayah-number">۞ '+esc(x.ayah)+'</span></span>').join(" ");
-  box.innerHTML='<article class="warsh-mushaf-page"><div class="warsh-page-top">مُؤنسي · مصحف ورش عن نافع</div><div class="warsh-surah-title">'+(surah?esc(surah.name):"القرآن الكريم")+'</div><div class="warsh-page-text">'+pageHtml+'</div><div class="warsh-page-bottom">— '+page+' —</div></article>';
+  const rendered=new Set(),parts=[];
+  ayahs.forEach(x=>{
+   const sn=Number(x.surah),an=Number(x.ayah);if(rendered.has(sn+":"+an))return;
+   if(an===1){
+    const opening=all.filter(y=>Number(y.surah)===sn&&Number(y.ayah)<=2).sort((a,b)=>Number(a.ayah)-Number(b.ayah));
+    opening.forEach(y=>rendered.add(sn+":"+Number(y.ayah)));
+    const titleName=surahs.find(z=>Number(z.number)===sn);
+    const verses=opening.map(y=>'<span class="warsh-ayah">'+esc(y.text||"")+(Number(y.ayah)>0?' <span class="warsh-ayah-number">۞ '+esc(y.ayah)+'</span>':'')+'</span>').join(" ");
+    parts.push('<section class="warsh-surah-opening" data-surah="'+sn+'"><div class="warsh-surah-title">'+(titleName?esc(titleName.name):"") +'</div>'+(x.basmalah&&sn!==1?'<div class="warsh-basmalah">'+esc(x.basmalah)+'</div>':'')+'<div class="warsh-opening-verses">'+verses+'</div></section>');
+   }else if(!rendered.has(sn+":"+an)){
+    rendered.add(sn+":"+an);parts.push('<span class="warsh-ayah">'+esc(x.text||"")+' <span class="warsh-ayah-number">۞ '+esc(x.ayah)+'</span></span>');
+   }
+  });
+  const pageHtml=parts.join(" ");
+  box.innerHTML='<article class="warsh-mushaf-page"><div class="warsh-page-top">مُؤنسي · مصحف ورش عن نافع</div><div class="warsh-page-text">'+pageHtml+'</div><div class="warsh-page-bottom">— '+page+' —</div></article>';
   if(status)status.textContent="تم تحميل خط ورش الأصلي وعرض النص القرآني بشكل صحيح. "+(navigator.onLine?"":"أنت الآن تقرأ دون اتصال.");
   const starts=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
   let juz=Number(ayahs[0].juz)||1;S.mushafJuz=juz;save();const j=$("#mushafJuz");if(j)j.value=juz;
