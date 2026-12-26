@@ -948,6 +948,20 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
+      - name: Install Adhan audio resources
+        run: |
+          set -e
+          RAW=android/app/src/main/res/raw
+          mkdir -p "$RAW"
+          test -s adhan.mp3 || { echo "ERROR: adhan.mp3 is missing or empty"; exit 1; }
+          test -s fajr.mp3 || { echo "ERROR: fajr.mp3 is missing or empty"; exit 1; }
+          cp adhan.mp3 "$RAW/adhan.mp3"
+          cp fajr.mp3 "$RAW/fajr.mp3"
+          test -s "$RAW/adhan.mp3"
+          test -s "$RAW/fajr.mp3"
+          echo "Adhan audio resources installed:"
+          ls -lh "$RAW/adhan.mp3" "$RAW/fajr.mp3"
+
       - name: Clean build Debug APK
         run: cd android && chmod +x gradlew && ./gradlew --no-daemon clean assembleDebug
 
