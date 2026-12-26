@@ -29,8 +29,7 @@ seerah:()=>'<h2>السيرة النبوية</h2><div id=seerahList></div>',
 story:p=>{const s=D.st[p];return s?`<button class=btn data-a=go data-v=stories>← القصص</button><h2>${s.n}</h2><div class=m>الآيات: ${s.v}</div>${s.ch.map(c=>`<h3>${c[0]}</h3><p class=tx>${c[1]}</p>`).join('')}<div class=card><span class=tag>ما لم يثبت</span><p>${s.nt}</p></div>`:V.stories()},
 fav:()=>{const f=A.filter(isf);return '<h2>المفضلة</h2>'+(f.map(card).join('')||'<p class=m>لم تضف شيئاً بعد. اضغط ♡ على أي عنصر.</p>')},
 search:()=>'<h2>البحث الشامل</h2><input id=q placeholder="ابحث في المحتوى المحفوظ" autocomplete=off><div id=res></div>',
-quran:()=>`<h2>المصحف الشريف</h2><div class=card id=mushafPanel><p class=m>مصحف المدينة النبوية المصوّر · 604 صفحات · 30 جزءاً.</p><label>الذهاب مباشرة إلى سورة <input id=mushafSurahSearch list=mushafSurahList placeholder="اكتب اسم السورة…" autocomplete=off><datalist id=mushafSurahList></datalist></label><div class=m id=mushafSurahStatus></div><label>رقم الصفحة <input id=mushafPage type=number min=1 max=604 value="${S.mushafPage||1}"></label><label>الجزء <select id=mushafJuz>${Array.from({length:30},(_,i)=>'<option value="'+(i+1)+'">الجزء '+(i+1)+'</option>').join('')}</select></label><div class="mushaf-controls"><button type=button class=btn id=prevPage>❮ الصفحة السابقة</button><button type=button class=btn id=loadPage>فتح الصفحة</button><button type=button class=btn id=nextPage>الصفحة التالية ❯</button></div><div id=mushafMeta class=m></div><div id=quranStatus class=m></div><div id=quranText class=mushafPageFrame></div></div><div class=card><h3>آخر موضع قراءة</h3><div id=lastRead></div><button class=btn id=resumeMushaf>متابعة القراءة</button></div><div id=mushafReaderBar class=mushaf-reader-bar><button id=exitMushaf aria-label="رجوع">رجوع ✕</button><span id=readerPageLabel>الصفحة ${S.mushafPage||1} / 604</span><button id=zoomOut aria-label="تصغير">−</button><button id=zoomReset aria-label="إعادة التكبير">100%</button><button id=zoomIn aria-label="تكبير">+</button><button id=readerPrev>‹ السابقة</button><button id=readerNext>التالية ›</button></div>`,
-quiz:()=>'<h2>اختبر معلوماتك</h2><div id=quizBox class=card></div><button class=btn id=nextQuiz>سؤال آخر</button><p class=m>أسئلة تعليمية عامة، راجع المصادر عند المسائل التفصيلية.</p>',
+quran:()=>`<h2>المصحف الشريف · رواية ورش</h2><div class=card id=mushafPanel><p class=m>مصحف المدينة النبوية برواية ورش عن نافع · 604 صفحات.</p><div class=warsh-tools><label>الذهاب إلى سورة <input id=mushafSurahSearch list=mushafSurahList placeholder="اكتب اسم السورة…" autocomplete=off><datalist id=mushafSurahList></datalist></label><div class=m id=mushafSurahStatus></div><label>رقم الصفحة <input id=mushafPage type=number min=1 max=604 value="${S.mushafPage||1}"></label><label>الجزء <select id=mushafJuz>${Array.from({length:30},(_,i)=>'<option value="'+(i+1)+'">الجزء '+(i+1)+'</option>').join('')}</select></label><div class="mushaf-controls"><button type=button class=btn id=prevPage>❮ السابقة</button><button type=button class=btn id=loadPage>فتح الصفحة</button><button type=button class=btn id=nextPage>التالية ❯</button></div><button type=button class="btn warsh-download" id=downloadWarsh>تحميل المصحف كاملاً للقراءة دون إنترنت</button><div class=m id=warshDownloadStatus></div><div class=m id=mushafMeta></div><div class=m id=quranStatus></div></div><div class=card id=warshReaderCard><div id=quranText class=mushafPageFrame aria-live=polite></div></div><div class=card><h3>آخر موضع قراءة</h3><div id=lastRead></div><button class=btn id=resumeMushaf>متابعة القراءة</button></div><div class=card><b>طريقة القراءة</b><p>كبّر الصفحة بإصبعين، واسحبها للتحرك داخلها. اسحب بإصبع واحد لتقليب الصفحات، أو استعمل أزرار السابق والتالي. حمّل المصحف كاملاً مرة واحدة لتقرأ جميع الصفحات دون إنترنت.</p></div><div id=mushafReaderBar class=mushaf-reader-bar><button id=exitMushaf aria-label="رجوع">رجوع ✕</button><span id=readerPageLabel>الصفحة ${S.mushafPage||1} / 604</span><button id=zoomOut aria-label="تصغير">−</button><button id=zoomReset aria-label="إعادة التكبير">100%</button><button id=zoomIn aria-label="تكبير">+</button><button id=readerPrev>‹ السابقة</button><button id=readerNext>التالية ›</button></div>`,quiz:()=>'<h2>اختبر معلوماتك</h2><div id=quizBox class=card></div><button class=btn id=nextQuiz>سؤال آخر</button><p class=m>أسئلة تعليمية عامة، راجع المصادر عند المسائل التفصيلية.</p>',
 names:()=>'<h2>أسماء الله الحسنى</h2><p class=m>أسماء الله وصفاته توقيفية؛ نعرض الأسماء ومعانيها المختصرة.</p><div id=namesList></div>',
 daily:()=>'<h2>أعمالي اليومية</h2><p class=m>تابع وردك وأهدافك باختيارك، دون أحكام أو ضغط.</p><div id=dailyList></div><div class=card><b>إنجازاتي</b><p id=dailyProgress></p></div>',
 worship:()=>'<h2>الصيام والزكاة</h2><div class=card><h3>تذكير بأيام الصيام المستحبة</h3><p>الاثنين والخميس، والأيام البيض (13 و14 و15 من الشهر الهجري).</p><label><input id=fastReminder type=checkbox> تفعيل تذكير داخل التطبيق</label><p class=m>تحقق من التقويم الهجري المحلي قبل الصيام.</p></div><div class=card><h3>حاسبة الزكاة</h3><label>المبلغ الذي حال عليه الحول (بالدرهم) <input id=zakatAmount type=number min=0 step=0.01 placeholder="مثلاً 25000"></label><label><input id=zakatEligible type=checkbox> بلغ المال النصاب وحال عليه الحول وفق حالتي</label><button class=btn id=calcZakat>احسب 2.5%</button><p id=zakatResult></p><p class=m>حساب تقريبي تعليمي فقط؛ تحديد النصاب وما يدخل في المال الزكوي يحتاج سؤال أهل العلم.</p></div>',
@@ -71,62 +70,41 @@ function showQuiz(){const s=S.quizStage||1,qi=S.quizQuestion||0,q=currentStagePo
 function answerQuiz(choice){const q=currentStagePool()[S.quizQuestion||0],ok=choice===q[4];M.querySelectorAll("[data-quiz]").forEach(b=>b.disabled=true);if(!ok){$("#quizAnswer").textContent="إجابة غير صحيحة. حاول مرة أخرى؛ لا تنتقل للمرحلة التالية حتى تصحح الإجابة.";S.quizRetry=1;$("#nextQuiz").textContent="أعد المحاولة";$("#nextQuiz").disabled=false;save();return}$("#quizAnswer").textContent="إجابة صحيحة ✓ أحسنت!";if((S.quizQuestion||0)<9){S.quizQuestion=(S.quizQuestion||0)+1;$("#nextQuiz").disabled=false}else{S.quizStageDone=1;S.quizWins=(S.quizWins||0)+1;S.quizUnlocked=Math.max(S.quizUnlocked||1,Math.min(10,(S.quizStage||1)+1));$("#quizAnswer").textContent+=" · مبروك! اجتزت المرحلة 🎉";}save()}
 function advanceQuiz(){if(!S.quizStageDone)return;if((S.quizStage||1)===10){S.quizLegend=1;toast("مبروك! أنت الأسطورة 🏆");$("#quizBox").innerHTML="<h2>الأسطورة 🏆</h2><p>أتممت المراحل العشر بنجاح!</p><p>عدد مرات الفوز: "+(S.quizWins||0)+"</p>";$("#nextQuiz").disabled=true;save();return}S.quizStage=(S.quizStage||1)+1;S.quizQuestion=0;S.quizStageDone=0;save();showQuiz()}
 function initDaily(){if(S.dailyDate!==new Date().toDateString()){S.dailyDate=new Date().toDateString();S.daily={};save()}const tasks=["أذكار الصباح","أذكار المساء","ورد القرآن","الصلاة في وقتها","دعاء اليوم","عمل خير"];$("#dailyList").innerHTML=tasks.map((x,i)=>"<label><input type=checkbox data-daily='"+i+"' "+(S.daily?.[i]?"checked":"")+"> "+x+"</label>").join("");updateDaily()}
+const WARSH_DB_NAME="mounsi-warsh-pages",WARSH_DB_VERSION=1;
+function openWarshDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(WARSH_DB_NAME,WARSH_DB_VERSION);req.onupgradeneeded=()=>req.result.createObjectStore("data");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function getWarshData(){const db=await openWarshDB();return new Promise((resolve,reject)=>{const tx=db.transaction("data","readonly"),req=tx.objectStore("data").get("all");req.onsuccess=()=>{db.close();resolve(req.result||null)};req.onerror=()=>{db.close();reject(req.error)}})}
+async function putWarshData(value){const db=await openWarshDB();return new Promise((resolve,reject)=>{const tx=db.transaction("data","readwrite");tx.objectStore("data").put(value,"all");tx.oncomplete=()=>{db.close();resolve(true)};tx.onerror=()=>{db.close();reject(tx.error)}})}
+async function ensureWarshData(force){let cached=await getWarshData();if(cached&&!force)return cached;const status=$("#warshDownloadStatus")||$("#quranStatus");if(status)status.textContent="جارٍ تنزيل بيانات مصحف ورش كاملة (حوالي 2.6 ميغابايت)…";const response=await fetch("https://api.quranpedia.net/v2/mushafs/warsh/ayahs",{cache:"no-store"});if(!response.ok)throw Error("WARSH_NETWORK");const json=await response.json();if(!json.data||json.data.length<6000)throw Error("WARSH_INCOMPLETE");await putWarshData(json.data);if(navigator.storage&&navigator.storage.persist)try{await navigator.storage.persist()}catch(e){}if(status)status.textContent="تم حفظ المصحف كاملاً على هذا الجهاز. يمكنك القراءة دون إنترنت.";return json.data}
 async function initMushaf(){
- const page=S.mushafPage||1,last=$("#lastRead");
- if(last)last.textContent="الصفحة "+page+" · الجزء "+(S.mushafJuz||1);
- $("#mushafJuz").value=S.mushafJuz||1;loadMushafPage(page);
+ const page=S.mushafPage||1,last=$("#lastRead");if(last)last.textContent="الصفحة "+page+" · الجزء "+(S.mushafJuz||1);
+ $("#mushafJuz").value=S.mushafJuz||1;
  const status=$("#mushafSurahStatus"),list=$("#mushafSurahList"),input=$("#mushafSurahSearch");
- if(!list||!input)return;
- status.textContent="جارٍ تحميل فهرس السور…";
- try{
-  let data=JSON.parse(localStorage.getItem("mounsi_surah_list")||"null");
-  if(!data){const r=await fetch("https://api.alquran.cloud/v1/surah");const j=await r.json();if(j.code!==200)throw Error("API");data=j.data;localStorage.setItem("mounsi_surah_list",JSON.stringify(data))}
-  list.innerHTML=data.map(x=>'<option value="'+esc(x.name)+'"></option>').join("");
-  status.textContent="اكتب اسم السورة واخترها للانتقال إلى أول صفحة منها.";
- }catch(e){status.textContent="تعذر تحميل فهرس السور. تحقق من الإنترنت."}
+ try{const cached=await getWarshData();if(status)status.textContent=cached?"المصحف محفوظ على جهازك ويمكن قراءته دون إنترنت.":"اتصل بالإنترنت مرة واحدة ثم حمّل المصحف كاملاً."; }
+ catch(e){if(status)status.textContent="يمكن تحميل المصحف عند توفر الإنترنت."}
+ try{let surahs=JSON.parse(localStorage.getItem("mounsi_surah_list")||"null");if(!surahs){const r=await fetch("https://api.alquran.cloud/v1/surah");const j=await r.json();if(j.code===200){surahs=j.data;localStorage.setItem("mounsi_surah_list",JSON.stringify(surahs))}}if(surahs&&list)list.innerHTML=surahs.map(x=>'<option value="'+esc(x.name)+'"></option>').join("");}
+ catch(e){}
+ loadMushafPage(page);
 }
 async function loadMushafPage(page){
- page=Math.max(1,Math.min(604,Number(page)||1));
- const box=$("#quranText"),status=$("#quranStatus"),meta=$("#mushafMeta");
- if(!box)return;
- const starts=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
- let juz=1;for(let i=0;i<starts.length;i++)if(page>=starts[i])juz=i+1;
- S.mushafPage=page;S.mushafJuz=juz;save();
- const pageField=$("#mushafPage"),juzField=$("#mushafJuz");
- if(pageField)pageField.value=page;if(juzField)juzField.value=juz;
- if(meta)meta.textContent="الصفحة "+page+" من 604 · الجزء "+juz;
- const last=$("#lastRead");if(last)last.textContent="الصفحة "+page+" · الجزء "+juz;
+ page=Math.max(1,Math.min(604,Number(page)||1));const box=$("#quranText"),status=$("#quranStatus"),meta=$("#mushafMeta");if(!box)return;
+ S.mushafPage=page;save();const field=$("#mushafPage");if(field)field.value=page;
  const label=$("#readerPageLabel");if(label)label.textContent="الصفحة "+page+" / 604";
- box.innerHTML="<p class=m>جارٍ تحميل صورة الصفحة "+page+"…</p>";
- if(status)status.textContent="جارٍ الاتصال بمصدر المصحف…";
- const sources=[
-  "https://alfurqan.online/api/v1/quran-text/page/"+page,
-  "https://api.islamic.app/v1/mushaf/page/"+page+".svg?font=uthmani&theme=light&width=1200"
- ];
- const img=document.createElement("img");
- img.className="mushaf-scan";img.alt="صفحة المصحف رقم "+page;img.decoding="async";
- let sourceIndex=0,settled=false;
- const showFailure=()=>{
-  if(settled)return;settled=true;
-  box.innerHTML="<div class=m style='text-align:center;padding:24px'><p>تعذر تحميل صفحة المصحف من المصدرين.</p><p>تحقق من اتصال الإنترنت ثم أعد المحاولة.</p><button type=button class=btn id=mushafRetry>إعادة المحاولة</button></div>";
-  if(status)status.textContent="لم يتم تأكيد تحميل الصفحة.";
- };
- img.onload=()=>{
-  if(settled)return;
-  if(!img.naturalWidth||!img.naturalHeight){img.onerror();return}
-  settled=true;box.replaceChildren(img);
-  if(status)status.textContent="تم تحميل الصفحة "+page+" بنجاح.";
- };
- img.onerror=()=>{
-  if(settled)return;
-  sourceIndex++;
-  if(sourceIndex<sources.length){img.src=sources[sourceIndex];return}
-  showFailure();
- };
- img.src=sources[sourceIndex];
+ const last=$("#lastRead");if(last)last.textContent="الصفحة "+page+" · مصحف ورش";
+ if(meta)meta.textContent="الصفحة "+page+" من 604 · رواية ورش عن نافع";
+ box.innerHTML="<p class=m>جارٍ تجهيز صفحة ورش…</p>";if(status)status.textContent="جارٍ تحميل الصفحة وحفظ بيانات المصحف…";
+ try{
+  const all=await ensureWarshData(false),ayahs=all.filter(x=>Number(x.page)===page);
+  if(!ayahs.length)throw Error("EMPTY_PAGE");
+  const surahNo=Number(ayahs[0].surah),surahs=JSON.parse(localStorage.getItem("mounsi_surah_list")||"[]"),surah=surahs.find(x=>Number(x.number)===surahNo);
+  const pageHtml=ayahs.map(x=>'<span class="warsh-ayah">'+esc(x.text||"")+' <span class="warsh-ayah-number">۞ '+esc(x.ayah)+'</span></span>').join(" ");
+  box.innerHTML='<article class="warsh-mushaf-page"><div class="warsh-page-top">مُؤنسي · مصحف ورش عن نافع</div><div class="warsh-surah-title">'+(surah?esc(surah.name):"القرآن الكريم")+'</div><div class="warsh-page-text">'+pageHtml+'</div><div class="warsh-page-bottom">— '+page+' —</div></article>';
+  if(status)status.textContent="صفحة ورش محفوظة ضمن المصحف الكامل. "+(navigator.onLine?"":"أنت الآن تقرأ دون اتصال.");
+  const starts=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+  let juz=Number(ayahs[0].juz)||1;S.mushafJuz=juz;save();const j=$("#mushafJuz");if(j)j.value=juz;
+ }catch(e){box.innerHTML='<div class=m style="text-align:center;padding:24px"><p>تعذر تحميل صفحة ورش. تحقق من الإنترنت ثم أعد المحاولة.</p><button type=button class=btn id=mushafRetry>إعادة المحاولة</button></div>';if(status)status.textContent="لم يتم تحميل الصفحة. لا توجد بيانات محفوظة بعد."}
 }
 let mushafTouchStart=null,mushafZoom=1,mushafPan={x:0,y:0},mushafPinchStart=0,mushafPinchScale=1,mushafPanStart=null;
-function applyMushafZoom(){const img=$("#quranText .mushaf-scan");if(img)img.style.transform="translate("+mushafPan.x+"px,"+mushafPan.y+"px) scale("+mushafZoom+")"}
+function applyMushafZoom(){const img=$("#quranText .warsh-mushaf-page, #quranText .mushaf-scan");if(img)img.style.transform="translate("+mushafPan.x+"px,"+mushafPan.y+"px) scale("+mushafZoom+")"}
 function resetMushafZoom(){mushafZoom=1;mushafPan={x:0,y:0};applyMushafZoom()}
 document.addEventListener("touchstart",e=>{if(!e.target.closest("#quranText"))return;if(e.touches.length===2){mushafTouchStart=null;mushafPinchStart=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);mushafPinchScale=mushafZoom}else if(e.touches.length===1){if(mushafZoom>1)mushafPanStart={x:e.touches[0].clientX-mushafPan.x,y:e.touches[0].clientY-mushafPan.y};else mushafTouchStart={x:e.touches[0].clientX,y:e.touches[0].clientY}}},{passive:true});
 document.addEventListener("touchmove",e=>{if(!e.target.closest("#quranText"))return;if(e.touches.length===2&&mushafPinchStart){e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);mushafZoom=Math.max(1,Math.min(3.5,mushafPinchScale*d/mushafPinchStart));applyMushafZoom()}else if(e.touches.length===1&&mushafZoom>1&&mushafPanStart){e.preventDefault();mushafPan={x:e.touches[0].clientX-mushafPanStart.x,y:e.touches[0].clientY-mushafPanStart.y};applyMushafZoom()}},{passive:false});
@@ -202,7 +180,7 @@ function handleMounsiAndroidBack(){
 window.addEventListener("mounsiBackButton",handleMounsiAndroidBack);
 window.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("mushaf-reading")){e.preventDefault();exitMushafReader()}});
 
-document.addEventListener("click",e=>{const id=e.target.id;if(id==="exitMushaf"){exitMushafReader();return}if(id==="readerPrev"){loadMushafPage(Math.max(1,(S.mushafPage||1)-1));return}if(id==="readerNext"){loadMushafPage(Math.min(604,(S.mushafPage||1)+1));return}if(id==="zoomIn"){mushafZoom=Math.min(3.5,mushafZoom+.25);applyMushafZoom();return}if(id==="zoomOut"){mushafZoom=Math.max(1,mushafZoom-.25);if(mushafZoom===1)mushafPan={x:0,y:0};applyMushafZoom();return}if(id==="zoomReset"){resetMushafZoom();return}});
+document.addEventListener("click",e=>{const id=e.target.id;if(id==="downloadWarsh"){ensureWarshData(true).then(()=>{toast("تم تحميل مصحف ورش كاملاً");loadMushafPage(S.mushafPage||1)}).catch(()=>toast("تعذر التحميل. تحقق من الإنترنت وحاول مجدداً"));return}if(id==="exitMushaf"){exitMushafReader();return}if(id==="readerPrev"){loadMushafPage(Math.max(1,(S.mushafPage||1)-1));return}if(id==="readerNext"){loadMushafPage(Math.min(604,(S.mushafPage||1)+1));return}if(id==="zoomIn"){mushafZoom=Math.min(3.5,mushafZoom+.25);applyMushafZoom();return}if(id==="zoomOut"){mushafZoom=Math.max(1,mushafZoom-.25);if(mushafZoom===1)mushafPan={x:0,y:0};applyMushafZoom();return}if(id==="zoomReset"){resetMushafZoom();return}});
 document.addEventListener("pointerup",handleMushafButton,true);
 document.addEventListener("click",handleMushafButton,true);
 document.addEventListener("click",e=>{
@@ -215,22 +193,10 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("change",e=>{
  if(e.target.dataset.daily!==undefined){S.daily=S.daily||{};S.daily[e.target.dataset.daily]=e.target.checked?1:0;save();updateDaily()}
- if(e.target.id==="mushafJuz"){const starts=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];loadMushafPage(starts[Math.max(0,Math.min(29,+e.target.value-1))])}
+ if(e.target.id==="mushafJuz"){(async()=>{try{const all=await ensureWarshData(false),first=all.find(x=>Number(x.juz)===Number(e.target.value));if(first)loadMushafPage(first.page)}catch(err){toast("حمّل المصحف أولاً مع الإنترنت")}})()}
  if(e.target.id==="mushafSurahSearch"){
   const name=e.target.value.trim(),status=$("#mushafSurahStatus");
-  if(name){status.textContent="جارٍ تحديد صفحة بداية السورة…";(async()=>{
-   try{
-    const all=JSON.parse(localStorage.getItem("mounsi_surah_list")||"[]");
-    const surah=all.find(x=>x.name===name||String(x.number)+". "+x.name===name);
-    if(!surah){status.textContent="اختر اسماً مطابقاً من الاقتراحات.";return}
-    let data=JSON.parse(localStorage.getItem("mounsi_surah_pages_"+surah.number)||"null");
-    if(!data){const r=await fetch("https://api.alquran.cloud/v1/surah/"+surah.number+"/quran-uthmani");const j=await r.json();if(j.code!==200)throw Error("API");data=j.data;localStorage.setItem("mounsi_surah_pages_"+surah.number,JSON.stringify(data))}
-    const first=data.ayahs&&data.ayahs[0],target=first&&first.page;
-    if(!target)throw Error("PAGE");
-    loadMushafPage(target);enterMushafReader();
-    status.textContent="تم الانتقال إلى سورة "+surah.name+" · الصفحة "+target;
-   }catch(err){status.textContent="تعذر تحديد صفحة السورة. حاول مرة أخرى مع الاتصال بالإنترنت."}
-  })()}
+  if(name){status.textContent="جارٍ تحديد صفحة بداية السورة…";(async()=>{try{const all=await ensureWarshData(false),surahs=JSON.parse(localStorage.getItem("mounsi_surah_list")||"[]"),surah=surahs.find(x=>x.name===name);if(!surah)throw Error("SURAH");const first=all.find(x=>Number(x.surah)===Number(surah.number));if(!first)throw Error("PAGE");loadMushafPage(first.page);enterMushafReader();status.textContent="تم الانتقال إلى سورة "+surah.name+" · الصفحة "+first.page}catch(err){status.textContent="تعذر تحديد السورة. تحقق من الإنترنت أو حمّل المصحف كاملاً."}})()}
  }
  if(e.target.id==="fastReminder"){S.fastReminder=e.target.checked?1:0;save();if(HAS())schedAdhan();toast(e.target.checked?"تم تفعيل تذكير الاثنين والخميس":"تم إيقاف تذكير الصيام")}
 });
@@ -285,8 +251,8 @@ document.addEventListener("click",e=>{if(e.target&&e.target.id==="mushafRetry"){
 function sceneForPrayer(name){if(name==='الفجر')return ADHAN_SCENES.Fajr;if(name==='الظهر'||name==='الجمعة')return ADHAN_SCENES.Dhuhr;if(name==='العصر')return ADHAN_SCENES.Asr;if(name==='المغرب')return ADHAN_SCENES.Maghrib;return ADHAN_SCENES.Isha}
 function showAdhanScene(name){const scene=sceneForPrayer(name);activeAdhanScene=name;let box=document.getElementById('mounsiAdhanScreen');if(!box){box=document.createElement('section');box.id='mounsiAdhanScreen';box.className='adhan-screen';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');document.body.appendChild(box)}const photo='https://commons.wikimedia.org/wiki/Special:Redirect/file/'+encodeURIComponent(scene.file);box.style.backgroundImage="linear-gradient(180deg,rgba(3,24,19,.18),rgba(3,24,19,.88)),url('"+photo+"')";box.innerHTML='<div class="adhan-screen-content"><div class="adhan-kicker">مُؤنسي · حان وقت الصلاة</div><h1>'+name+'</h1><p>'+scene.title+'</p><div class="adhan-actions"><button type="button" id="stopAdhanNow">إيقاف الأذان</button><button type="button" id="closeAdhanScreen">إغلاق</button></div><small>الصورة: '+scene.credit+' · Wikimedia Commons</small></div>';box.classList.add('on')}
 function hideAdhanScene(){const box=document.getElementById('mounsiAdhanScreen');if(box)box.classList.remove('on');activeAdhanScene=null}
-async function pollPendingAdhan(){if(!HAS()||adhanPollBusy)return;adhanPollBusy=true;try{const r=await NP('getPendingAdhan');if(r&&r.pending&&r.name){showAdhanScene(r.name);await NP('clearPendingAdhan')}}catch(e){}finally{adhanPollBusy=false}}
-setInterval(pollPendingAdhan,2200);
+let adhanStoppedPolls=0;async function pollPendingAdhan(){if(!HAS()||adhanPollBusy)return;adhanPollBusy=true;try{const r=await NP("getPendingAdhan");if(r&&r.pending&&r.name){showAdhanScene(r.name);await NP("clearPendingAdhan")}if(r&&r.playing){adhanStoppedPolls=0}else if(activeAdhanScene){adhanStoppedPolls++;if(adhanStoppedPolls>=4){hideAdhanScene();adhanStoppedPolls=0}}}catch(e){}finally{adhanPollBusy=false}}
+setInterval(pollPendingAdhan,350);
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='stopAdhanNow'){NP('stop').catch(()=>{});NP('clearPendingAdhan').catch(()=>{});hideAdhanScene();return}if(e.target&&e.target.id==='closeAdhanScreen'){hideAdhanScene();return}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pollPendingAdhan();schedAdhan()}});
 window.addEventListener('focus',()=>{pollPendingAdhan();schedAdhan()});
@@ -294,7 +260,7 @@ window.addEventListener('focus',()=>{pollPendingAdhan();schedAdhan()});
 
 // Remote version policy (available from V1.0.6 onward).
 (async function mounsiRemoteVersionCheck(){
-  const APP_VERSION = "1.0.6";
+  const APP_VERSION = "1.0.8";
   const POLICY_URL = "https://raw.githubusercontent.com/songokuuuu2006-hub/MOUNSI/main/version.json";
   const compareVersion = (a,b) => {
     const x=String(a||"0").split(".").map(Number), y=String(b||"0").split(".").map(Number);
