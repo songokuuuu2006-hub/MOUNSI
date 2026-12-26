@@ -150,3 +150,10 @@ body.mushaf-reading #mushafReaderBar{z-index:50}
 @font-face{font-family:MounsiWarsh;src:url('fonts/uthmanic-warsh.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:block}
 .warsh-page-text{font-family:MounsiWarsh,Amiri,serif}
 [data-theme=dark] .warsh-mushaf-page{background:#fffdf4;color:#25251e}
+
+
+/* فواصل افتتاح السور والبسملة فقط؛ لا تغيير في نص الآيات أو خط ورش */
+.warsh-surah-opening{display:block;text-align:center;break-inside:avoid;page-break-inside:avoid}
+.warsh-surah-opening .warsh-surah-title{margin:12px 0 4px}
+.warsh-basmalah{font-family:MounsiWarsh,Amiri,serif;text-align:center;font-size:1em;line-height:2.1;margin:2px 0 8px;direction:rtl}
+.warsh-surah-separator{height:1px;width:68%;margin:12px auto 10px;background:#b89d62;opacity:.75}
