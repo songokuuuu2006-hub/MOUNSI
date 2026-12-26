@@ -273,7 +273,7 @@ jobs:
               try {
                 int s = call.getInt("seconds", 120);
                 AdhanScheduler.setOne(getContext(), 9999,
-                    System.currentTimeMillis() + s * 1000L, "notify", "اختبار الإشعار");
+                    System.currentTimeMillis() + s * 1000L, "prayer", "الفجر");
                 AdhanScheduler.log(getContext(), "test alarm set +" + s + "s");
                 call.resolve();
               } catch (Exception e) {
@@ -312,6 +312,46 @@ jobs:
               r.put("next", next);
               r.put("log", c.getSharedPreferences("adhan_log", Context.MODE_PRIVATE).getString("log", ""));
               call.resolve(r);
+            }
+
+            @PluginMethod
+            public void getPendingAdhan(PluginCall call) {
+              android.content.SharedPreferences sp = getContext().getSharedPreferences("adhan", Context.MODE_PRIVATE);
+              JSObject r = new JSObject();
+              r.put("pending", sp.getBoolean("pending_adhan", false));
+              r.put("name", sp.getString("pending_adhan_name", ""));
+              r.put("at", sp.getLong("pending_adhan_at", 0L));
+              call.resolve(r);
+            }
+
+            @PluginMethod
+            public void clearPendingAdhan(PluginCall call) {
+              getContext().getSharedPreferences("adhan", Context.MODE_PRIVATE).edit()
+                  .putBoolean("pending_adhan", false).apply();
+              call.resolve();
+            }
+
+            @PluginMethod
+            public void requestExactAlarmPermission(PluginCall call) {
+              try {
+                Context c = getContext();
+                boolean granted = true;
+                if (Build.VERSION.SDK_INT >= 31) {
+                  AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+                  granted = am.canScheduleExactAlarms();
+                  if (!granted) {
+                    Intent intent = new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
+                    intent.setData(android.net.Uri.parse("package:" + c.getPackageName()));
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    c.startActivity(intent);
+                  }
+                }
+                JSObject r = new JSObject();
+                r.put("granted", granted);
+                call.resolve(r);
+              } catch (Exception e) {
+                call.reject(String.valueOf(e));
+              }
             }
 
             @PluginMethod
@@ -387,7 +427,22 @@ jobs:
                   (expectedAt > 0 ? firedAt - expectedAt : -1) +
                   " expected=" + expectedAt + " actual=" + firedAt);
               if ("prayer".equals(type)) {
-                AdhanService.postNote(c, name, false);
+                android.content.SharedPreferences pending = c.getSharedPreferences("adhan", Context.MODE_PRIVATE);
+                pending.edit().putBoolean("pending_adhan", true).putString("pending_adhan_name", name == null ? "" : name).putLong("pending_adhan_at", firedAt).apply();
+                Intent service = new Intent(c, AdhanService.class);
+                service.putExtra("type", "الفجر".equals(name) ? "fajr" : "adhan");
+                service.putExtra("name", name == null ? "" : name);
+                try {
+                  if (android.os.Build.VERSION.SDK_INT >= 26) {
+                    ContextCompat.startForegroundService(c, service);
+                  } else {
+                    c.startService(service);
+                  }
+                  AdhanScheduler.log(c, "adhan service launch requested for " + name);
+                } catch (Exception e) {
+                  AdhanScheduler.log(c, "adhan service launch failed: " + e);
+                  AdhanService.postNote(c, name, true);
+                }
                 AdhanService.updateNextPrayerFromSchedule(c);
               } else if ("notify".equals(type)) {
                 AdhanService.postNote(c, name, false);
