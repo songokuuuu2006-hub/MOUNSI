@@ -47,7 +47,31 @@ const WARSH_DB_NAME="mounsi-warsh-pages",WARSH_DB_VERSION=1;
 function openWarshDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(WARSH_DB_NAME,WARSH_DB_VERSION);req.onupgradeneeded=()=>req.result.createObjectStore("data");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 async function getWarshData(){const db=await openWarshDB();return new Promise((resolve,reject)=>{const tx=db.transaction("data","readonly"),req=tx.objectStore("data").get("all");req.onsuccess=()=>{db.close();resolve(req.result||null)};req.onerror=()=>{db.close();reject(req.error)}})}
 async function putWarshData(value){const db=await openWarshDB();return new Promise((resolve,reject)=>{const tx=db.transaction("data","readwrite");tx.objectStore("data").put(value,"all");tx.oncomplete=()=>{db.close();resolve(true)};tx.onerror=()=>{db.close();reject(tx.error)}})}
-async function ensureWarshData(force){let cached=await getWarshData();if(cached&&!force)return cached;const status=$("#warshDownloadStatus")||$("#quranStatus");if(status)status.textContent="جارٍ تنزيل بيانات مصحف ورش كاملة (حوالي 2.6 ميغابايت)…";const response=await fetch("https://api.quranpedia.net/v2/mushafs/warsh/ayahs",{cache:"no-store"});if(!response.ok)throw Error("WARSH_NETWORK");const json=await response.json();if(!json.data||json.data.length<6000)throw Error("WARSH_INCOMPLETE");await putWarshData(json.data);if(navigator.storage&&navigator.storage.persist)try{await navigator.storage.persist()}catch(e){}if(status)status.textContent="تم حفظ المصحف كاملاً على هذا الجهاز. يمكنك القراءة دون إنترنت.";return json.data}
+async function ensureWarshData(force){
+ let cached=await getWarshData();
+ if(cached&&!force)return cached;
+ const status=$("#warshDownloadStatus")||$("#quranStatus");
+ if(status)status.textContent="جارٍ تجهيز بيانات مصحف ورش المرفقة بالتطبيق…";
+ let rows=null;
+ try{
+  const response=await fetch("./quran/warsh-ayahs.json",{cache:"force-cache"});
+  if(response.ok){
+   const json=await response.json();
+   if(Array.isArray(json.data)&&json.data.length===6214)rows=json.data;
+  }
+ }catch(e){}
+ if(!rows){
+  const response=await fetch("https://api.quranpedia.net/v2/mushafs/warsh/ayahs",{cache:"no-store"});
+  if(!response.ok)throw Error("WARSH_NETWORK");
+  const json=await response.json();
+  if(!Array.isArray(json.data)||json.data.length!==6214)throw Error("WARSH_INCOMPLETE");
+  rows=json.data;
+ }
+ await putWarshData(rows);
+ if(navigator.storage&&navigator.storage.persist)try{await navigator.storage.persist()}catch(e){}
+ if(status)status.textContent="تم تجهيز مصحف ورش كاملاً وحفظه على هذا الجهاز.";
+ return rows;
+}
 async function initMushaf(){
  const page=S.mushafPage||1,last=$("#lastRead");if(last)last.textContent="الصفحة "+page+" · الجزء "+(S.mushafJuz||1);
  $("#mushafJuz").value=S.mushafJuz||1;
