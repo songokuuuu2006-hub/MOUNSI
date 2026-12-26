@@ -110,3 +110,39 @@ body.mushaf-reading .mushaf-scan{transform-origin:center center;will-change:tran
 body.mushaf-reading .mushaf-reader-bar{gap:5px;flex-wrap:wrap}
 body.mushaf-reading .mushaf-reader-bar button{padding:5px 9px;font-size:12px}
 @media(prefers-reduced-motion:reduce){.adhan-screen{transition:none}}
+
+/* V1.0.8 · contemporary Mounsi interface */
+:root{--g:#064638;--g2:#0d5b49;--au:#d8b66b;--bg:#f4f6f2;--c:#fff;--tx:#18352c}
+body{background:radial-gradient(ellipse at top right,#e9f1e9 0,transparent 42%),var(--bg);font-family:"Cairo","Amiri",system-ui,sans-serif;line-height:1.8}
+header{background:rgba(6,70,56,.97);backdrop-filter:blur(16px);box-shadow:0 6px 22px #062e241f;padding-inline:16px}
+header b{letter-spacing:.2px}
+main{max-width:780px;padding:16px 15px 26px}
+h2{font-size:23px;font-weight:800;letter-spacing:-.3px;margin:8px 0 14px}
+.card{border:1px solid #e5e9e1;border-inline-start:3px solid var(--au);border-radius:22px;padding:17px;margin:13px 0;box-shadow:0 8px 24px #102f2410}
+.hero{position:relative;overflow:hidden;border:1px solid #ffffff25;border-radius:28px;padding:25px 18px;background:linear-gradient(140deg,#073d32,#0e6550 68%,#164c40);box-shadow:0 14px 32px #073d3228}
+.hero:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #e6c47735;border-radius:50%;inset:-80px -45px auto auto;box-shadow:0 0 0 18px #e6c4770b,0 0 0 38px #e6c47708}
+.tile{border:1px solid #e8e9df;border-radius:22px;padding:17px 10px;box-shadow:0 7px 20px #173c2d0c;transition:transform .18s,box-shadow .18s}
+.tile:active{transform:scale(.975)}
+.tile .tile-symbol{width:62px;height:62px;border-radius:21px}
+.btn{border:0;border-radius:15px;background:linear-gradient(135deg,#075443,#0d6b53);color:#fff4d8;padding:11px 16px;font-weight:700;box-shadow:0 5px 13px #07544320}
+.act button,.chip{border-radius:14px}
+nav.main-nav{inset-inline:8px;border:1px solid #e6c47755;background:rgba(5,57,45,.97);backdrop-filter:blur(16px);box-shadow:0 10px 28px #031e1845}
+nav.main-nav .nav-word{border-radius:13px}
+input,select,textarea{border:1px solid #d7dfd5;border-radius:14px;padding:11px 12px}
+input:focus,select:focus,textarea:focus{outline:2px solid #d8b66b88;border-color:#b38b42}
+.app-version{opacity:.7}
+.warsh-tools{padding:2px 0}
+.warsh-download{width:100%;margin:12px 0}
+.mushafPageFrame{background:#efe7d1;border:1px solid #c8b98f;border-radius:13px;padding:8px;overflow:hidden}
+.warsh-mushaf-page{transform-origin:center center;width:100%;min-height:72vh;background:#fffdf4;border:5px double #b89d62;border-radius:7px;padding:22px 17px 16px;color:#25251e;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 4px 20px #493a1c20}
+.warsh-page-top,.warsh-page-bottom{text-align:center;color:#8a6b36;font-family:Amiri,serif;font-size:13px}
+.warsh-surah-title{text-align:center;font-family:Amiri,serif;font-weight:700;font-size:24px;color:#4a3d25;border-block:1px solid #d6c59c;padding:6px;margin:12px 0}
+.warsh-page-text{font-family:Amiri,serif;font-size:25px;line-height:2.35;text-align:justify;direction:rtl;color:#25251e}
+.warsh-ayah{display:inline}
+.warsh-ayah-number{font-size:14px;color:#927342;white-space:nowrap}
+body.mushaf-reading #warshReaderCard{position:fixed;inset:0;margin:0;padding:0;border:0;border-radius:0;background:#f7f0dc;z-index:31}
+body.mushaf-reading #quranText{background:#f7f0dc}
+body.mushaf-reading .warsh-mushaf-page{height:100%;min-height:0;width:min(100%,760px);max-height:100%;overflow:auto;border-radius:0;border-width:5px;padding:62px 20px 64px;box-shadow:none}
+body.mushaf-reading .warsh-page-text{font-size:clamp(21px,4.8vw,30px);line-height:2.15}
+body.mushaf-reading #mushafReaderBar{z-index:50}
+@media(max-width:390px){.warsh-mushaf-page{padding:14px 10px}.warsh-page-text{font-size:22px;line-height:2.1}.grid{gap:9px}}
