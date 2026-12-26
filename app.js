@@ -310,7 +310,7 @@ window.addEventListener('focus',()=>{pollPendingAdhan();schedAdhan()});
     const deadline=policy.enforcementDate?new Date(policy.enforcementDate):null;
     const now=new Date();
     const remaining=deadline?Math.max(0,Math.ceil((deadline-now)/86400000)):3;
-    const message=policy.warningMessage||"سيتوقف هذا الإصدار بعد "+remaining+" أيام. المرجو تحديث التطبيق.";
+    const message=(policy.warningMessage||"سيتوقف هذا الإصدار بعد {days} أيام. المرجو تحديث التطبيق.").replace("{days}",String(remaining));
     const overlay=document.createElement("div");
     overlay.id="mounsiUpdateNotice";
     overlay.setAttribute("role","alertdialog");
