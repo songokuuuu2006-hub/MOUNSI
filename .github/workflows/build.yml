@@ -35,6 +35,24 @@ jobs:
           test $(wc -c < www/fonts/uthmanic-warsh.woff2) -gt 10000
           echo "Official Warsh font bundled: $(wc -c < www/fonts/uthmanic-warsh.woff2) bytes"
 
+      - name: Bundle complete Warsh Quran data for offline reading
+        run: |
+          set -e
+          mkdir -p www/quran
+          curl --fail --location --retry 3 --retry-delay 2 https://api.quranpedia.net/v2/mushafs/warsh/ayahs -o www/quran/warsh-ayahs.json
+          curl --fail --location --retry 3 --retry-delay 2 https://api.alquran.cloud/v1/surah -o www/quran/surahs.json
+          python3 - <<'PY'
+          import json, pathlib
+          ayahs=json.loads(pathlib.Path('www/quran/warsh-ayahs.json').read_text(encoding='utf-8'))
+          surahs=json.loads(pathlib.Path('www/quran/surahs.json').read_text(encoding='utf-8'))
+          assert isinstance(ayahs.get('data'), list) and len(ayahs['data']) == 6214, 'Warsh ayah count mismatch'
+          assert isinstance(surahs.get('data'), list) and len(surahs['data']) == 114, 'Surah index mismatch'
+          assert all(isinstance(x.get('text'), str) and x.get('text') for x in ayahs['data']), 'Empty Quran text detected'
+          assert all(x.get('page') and 1 <= int(x['page']) <= 604 for x in ayahs['data']), 'Invalid page mapping'
+          print('Verified complete Warsh dataset:', len(ayahs['data']), 'ayahs;', len(surahs['data']), 'surahs')
+          PY
+          echo "Bundled offline Warsh Quran data: $(wc -c < www/quran/warsh-ayahs.json) bytes"
+
       - name: Check JavaScript syntax
         run: node --check www/app.js
 
