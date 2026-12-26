@@ -93,3 +93,20 @@ nav.main-nav a.on .nav-word{background:linear-gradient(145deg,#f2dfad,#dfbd70);c
 nav.main-nav a.nav-home .nav-word{min-height:49px;max-width:62px;border-radius:15px;border-width:2px;background:linear-gradient(145deg,#f2dfad,#dfbd70);color:#073d32;font-size:clamp(10px,2.8vw,13px);box-shadow:0 3px 9px #0004,inset 0 0 0 2px #ffffff70}
 nav.main-nav a.nav-home.on .nav-word{background:linear-gradient(145deg,#fff0c8,#e6c477)}
 @media(max-width:360px){nav.main-nav{gap:1px;padding-inline:3px}nav.main-nav .nav-word{font-size:9px;padding-inline:1px}}
+
+/* V1.0.6 prayer screen and Quran zoom */
+.adhan-screen{position:fixed;inset:0;z-index:100000;display:flex;align-items:flex-end;justify-content:center;padding:24px 18px calc(28px + env(safe-area-inset-bottom,0px));background-position:center;background-size:cover;background-color:#073d32;color:#fff;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s ease}
+.adhan-screen.on{opacity:1;visibility:visible}
+.adhan-screen-content{width:min(100%,520px);text-align:center;padding:26px 18px 20px;border:1px solid #e6c47788;border-radius:24px;background:linear-gradient(145deg,#073d32e8,#061e19ed);box-shadow:0 12px 38px #0007}
+.adhan-kicker{color:#f1d99d;font-size:14px;letter-spacing:.4px}
+.adhan-screen h1{font-family:Amiri,Cairo,serif;color:#f4d994;font-size:42px;margin:8px 0}
+.adhan-screen-content>p{font-size:20px;margin:0 0 22px}
+.adhan-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.adhan-actions button{font:inherit;border:1px solid #e6c477;border-radius:24px;padding:10px 24px;background:#e6c477;color:#073d32;font-weight:700}
+.adhan-actions button+button{background:transparent;color:#f6e8c5}
+.adhan-screen small{display:block;margin-top:18px;color:#fff9;font-size:10px}
+body.mushaf-reading #quranText{touch-action:none;overflow:hidden}
+body.mushaf-reading .mushaf-scan{transform-origin:center center;will-change:transform}
+body.mushaf-reading .mushaf-reader-bar{gap:5px;flex-wrap:wrap}
+body.mushaf-reading .mushaf-reader-bar button{padding:5px 9px;font-size:12px}
+@media(prefers-reduced-motion:reduce){.adhan-screen{transition:none}}
