@@ -105,6 +105,8 @@ async function loadMushafPage(page){
     const titleName=surahs.find(z=>Number(z.number)===sn);
     const verses=opening.map(y=>'<span class="warsh-ayah">'+esc(y.text||"")+(Number(y.ayah)>0?' <span class="warsh-ayah-number">۞ '+esc(y.ayah)+'</span>':'')+'</span>').join(" ");
     parts.push('<section class="warsh-surah-opening" data-surah="'+sn+'"><div class="warsh-surah-title">'+(titleName?esc(titleName.name):"") +'</div>'+(x.basmalah&&sn!==1?'<div class="warsh-basmalah">'+esc(x.basmalah)+'</div>':'')+'<div class="warsh-opening-verses">'+verses+'</div></section>');
+   }else if(an===2&&all.some(y=>Number(y.surah)===sn&&Number(y.ayah)===1&&Number(y.page)<page)){
+    rendered.add(sn+":"+an);
    }else if(!rendered.has(sn+":"+an)){
     rendered.add(sn+":"+an);parts.push('<span class="warsh-ayah">'+esc(x.text||"")+' <span class="warsh-ayah-number">۞ '+esc(x.ayah)+'</span></span>');
    }
