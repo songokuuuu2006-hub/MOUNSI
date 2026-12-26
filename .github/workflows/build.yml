@@ -319,6 +319,7 @@ jobs:
               android.content.SharedPreferences sp = getContext().getSharedPreferences("adhan", Context.MODE_PRIVATE);
               JSObject r = new JSObject();
               r.put("pending", sp.getBoolean("pending_adhan", false));
+              r.put("playing", sp.getBoolean("adhan_playing", false));
               r.put("name", sp.getString("pending_adhan_name", ""));
               r.put("at", sp.getLong("pending_adhan_at", 0L));
               call.resolve(r);
@@ -698,6 +699,7 @@ jobs:
                 } else {
                   startForeground(NID, n);
                 }
+                getSharedPreferences("adhan", Context.MODE_PRIVATE).edit().putBoolean("adhan_playing", true).apply();
                 AdhanScheduler.log(this, "service started");
               } catch (Exception e) {
                 AdhanScheduler.log(this, "startForeground failed: " + e);
@@ -774,6 +776,7 @@ jobs:
             }
 
             private void stopAll() {
+              getSharedPreferences("adhan", Context.MODE_PRIVATE).edit().putBoolean("adhan_playing", false).apply();
               release();
               stopForeground(true);
               stopSelf();
@@ -781,6 +784,7 @@ jobs:
 
             @Override
             public void onDestroy() {
+              getSharedPreferences("adhan", Context.MODE_PRIVATE).edit().putBoolean("adhan_playing", false).apply();
               release();
               super.onDestroy();
             }
