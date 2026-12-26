@@ -96,8 +96,18 @@ async function loadMushafPage(page){
   const all=await ensureWarshData(false),ayahs=all.filter(x=>Number(x.page)===page);
   if(!ayahs.length)throw Error("EMPTY_PAGE");
   const surahNo=Number(ayahs[0].surah),surahs=JSON.parse(localStorage.getItem("mounsi_surah_list")||"[]"),surah=surahs.find(x=>Number(x.number)===surahNo);
-  const pageHtml=ayahs.map(x=>'<span class="warsh-ayah">'+esc(x.text||"")+' <span class="warsh-ayah-number">۞ '+esc(x.ayah)+'</span></span>').join(" ");
-  box.innerHTML='<article class="warsh-mushaf-page"><div class="warsh-page-top">مُؤنسي · مصحف ورش عن نافع</div><div class="warsh-surah-title">'+(surah?esc(surah.name):"القرآن الكريم")+'</div><div class="warsh-page-text">'+pageHtml+'</div><div class="warsh-page-bottom">— '+page+' —</div></article>';
+  const pageParts=[];
+  ayahs.forEach(x=>{
+   const sn=Number(x.surah),an=Number(x.ayah);
+   if(an===1){
+    const currentSurah=surahs.find(y=>Number(y.number)===sn);
+    if(pageParts.length)pageParts.push('<div class="warsh-surah-separator" aria-hidden="true"></div>');
+    pageParts.push('<div class="warsh-surah-opening"><div class="warsh-surah-title">'+(currentSurah?esc(currentSurah.name):"")+'</div>'+(sn!==9?'<div class="warsh-basmalah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>':'')+'</div>');
+   }
+   pageParts.push('<span class="warsh-ayah">'+esc(x.text||"")+' <span class="warsh-ayah-number">۞ '+esc(x.ayah)+'</span></span>');
+  });
+  const pageHtml=pageParts.join(" ");
+  box.innerHTML='<article class="warsh-mushaf-page"><div class="warsh-page-top">مُؤنسي · مصحف ورش عن نافع</div><div class="warsh-page-text">'+pageHtml+'</div><div class="warsh-page-bottom">— '+page+' —</div></article>';
   if(status)status.textContent="تم تحميل خط ورش الأصلي وعرض النص القرآني بشكل صحيح. "+(navigator.onLine?"":"أنت الآن تقرأ دون اتصال.");
   const starts=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
   let juz=Number(ayahs[0].juz)||1;S.mushafJuz=juz;save();const j=$("#mushafJuz");if(j)j.value=juz;
