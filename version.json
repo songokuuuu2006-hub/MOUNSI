@@ -1,0 +1,8 @@
+{
+  "latestVersion": "1.0.8",
+  "minimumSupportedVersion": "1.0.8",
+  "enforcementDate": "2026-12-29T23:59:59+01:00",
+  "warningMessage": "سيتوقف هذا الإصدار بعد {days} أيام. المرجو تحديث التطبيق إلى آخر إصدار.",
+  "updateUrl": "https://github.com/songokuuuu2006-hub/MOUNSI/releases/latest",
+  "blockAfterDeadline": true
+}
