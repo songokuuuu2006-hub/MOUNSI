@@ -74,7 +74,7 @@ async function ensureWarshData(force){
 }
 async function goToSurah(value){
  const input=$("#mushafSurahSearch"),status=$("#mushafSurahStatus");
- const query=nz(String(value||"").trim().replace(/^سورة\\s*/,""));
+ const query=nz(String(value||"").trim().replace(/^سورة\s*/,""));
  if(!query){if(status)status.textContent="اكتب اسم السورة أولاً.";return}
  try{
   let surahs=JSON.parse(localStorage.getItem("mounsi_surah_list")||"null");
